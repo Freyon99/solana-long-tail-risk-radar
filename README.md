@@ -13,6 +13,21 @@ Paste any Solana token mint address and get:
 4. **Trending Solana pools** board — click any pool to scan its base token.
 
 Built for the CoinGecko × Superteam **Long Tail** hackathon (Trading & Financial Markets track).
+Live app: https://solana-long-tail-risk-radar.vercel.app
+
+## Screenshots
+
+**Home — trending Solana pools board (live CoinGecko onchain data)**
+
+![Home with trending Solana pools](docs/screenshot-home.png)
+
+**Scanning USDC — risk score 19/100 with transparent component breakdown, red flags, and position sizing**
+
+![USDC scan result](docs/screenshot-usdc.png)
+
+**Scanning BONK — an established memecoin scores 7/100; deep liquidity and an old top pool keep every component low**
+
+![BONK scan result](docs/screenshot-bonk.png)
 
 ## How CoinGecko is used
 
@@ -88,13 +103,6 @@ this is unnecessary — the proxy holds the key server-side.
 Any static-only host (GitHub Pages, Netlify static, …) also works without the proxy — the app
 then runs on the browser-key / GeckoTerminal public fallback — but Vercel with the proxy is
 the recommended deployment so the Analyst key powers the demo without being exposed.
-
-## Screenshots
-
-<!-- TODO before submit: add 2–4 screenshots (scan result, risk breakdown, sizing, trending) -->
-1. `docs/screenshot-scan.png` — token scan with risk score
-2. `docs/screenshot-sizing.png` — position sizing calculator
-3. `docs/screenshot-trending.png` — trending Solana pools
 
 ## Disclaimer
 
