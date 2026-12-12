@@ -122,9 +122,14 @@ CoinGecko onchain data is the core of the product — every number on screen com
   set of validated, bounded query params, and rejects everything else with `400`.
   Successful responses carry a short CDN cache (`s-maxage=30, stale-while-revalidate=60`);
   upstream error statuses (401/429/…) pass through.
-- If no key is configured, the proxy returns `501 { "error": "no_key" }` and the frontend
-  falls back automatically: first to a browser-stored key sent straight to CoinGecko (local
-  use), otherwise to GeckoTerminal's public API — CoinGecko's onchain DEX data source, same
+- **Bring your own key (optional, works on the deployed site too):** if a visitor saves their
+  own CoinGecko key in **API key settings**, requests go browser-direct to CoinGecko on their
+  quota (source label: `CoinGecko API (your key)`). The key lives only in that browser's
+  localStorage, is sent only to CoinGecko in a header, and never touches our server. If it
+  fails (401/403/429/network), the app notes it in settings, falls back to the server proxy,
+  and does not retry the direct path again that session. Clearing the key returns to the proxy.
+- If no server key is configured, the proxy returns `501 { "error": "no_key" }` and the frontend
+  falls back to GeckoTerminal's public API — CoinGecko's onchain DEX data source, same
   response schema — so the demo works for anyone, key or not, including as a plain static file.
 
 Attribution ("Data by CoinGecko API", linked to coingecko.com) is shown close to the data —
@@ -168,9 +173,9 @@ npx serve .
 # or just open index.html in a browser
 ```
 
-Optional for local use: click **CoinGecko API key** in the UI and paste your key (stored only
-in your browser's localStorage, never sent anywhere except CoinGecko). On the deployed site
-this is unnecessary — the proxy holds the key server-side.
+Optional anywhere: click **API key settings** and paste your own CoinGecko key to run on your
+own quota browser-direct (stored only in your browser's localStorage, never sent anywhere
+except CoinGecko). Without one, the deployed site's server proxy serves you.
 
 ## Deploy (Vercel)
 

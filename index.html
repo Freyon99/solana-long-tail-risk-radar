@@ -273,8 +273,8 @@ td.safer,th.safer{background:rgba(20,241,149,.09)}
 @keyframes shimmer{to{background-position:-200% 0}}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#0e1a14;color:var(--acc);
   border:1px solid rgba(20,241,149,.5);border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;
-  box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.8,.25,1);z-index:90;max-width:92vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
+  box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.8,.25,1),opacity .25s,visibility .25s;z-index:90;max-width:92vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:#0a1017}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--vio),var(--acc));border-radius:99px;border:2px solid #0a1017}
@@ -379,9 +379,13 @@ footer a{color:var(--cg);font-weight:700;text-decoration:none}
         <select id="cgMode" aria-label="CoinGecko key type"><option value="demo">Demo key</option><option value="pro">Pro / Analyst key</option></select>
         <button class="btn ghost" id="saveKey" type="button">Save</button>
       </div>
-      <p class="mut" style="font-size:13px;line-height:1.55">The deployed site already queries CoinGecko through a server-side proxy — no key needed.
-        Paste your own key only when running this file standalone; it stays in your browser and is sent only to CoinGecko.
-        With no key at all, the app falls back to GeckoTerminal's public API (CoinGecko's onchain DEX data source).</p>
+      <p class="mut" style="font-size:13px;line-height:1.55">Optional. Without a key, this site queries CoinGecko through our server-side proxy.
+        If you save your own CoinGecko key (Demo or Pro/Analyst), requests go <b>browser-direct to CoinGecko using your quota</b> —
+        the key is stored only in this browser (localStorage), sent only to CoinGecko, and never touches our server.
+        If your key fails (rejected, rate-limited, or unreachable), the app falls back to the server proxy for the rest of this
+        session and tells you here. Clear the key to return to the server proxy. Self-hosting without a server key works the same way;
+        with no key at all, standalone runs fall back to GeckoTerminal's public API.</p>
+      <p class="mut" id="keyNote" style="font-size:13px;line-height:1.55" role="status" aria-live="polite"></p>
     </div>
     <p class="statusline" id="status" role="status" aria-live="polite"></p>
     <div class="hero-stats" aria-hidden="true">
@@ -427,7 +431,7 @@ footer a{color:var(--cg);font-weight:700;text-decoration:none}
           </div>
         </div>
         <div>
-          <div class="radar-wrap"><svg id="radarSvg" viewBox="-34 0 388 272" role="img" aria-label="Risk component radar chart"></svg></div>
+          <div class="radar-wrap"><svg id="radarSvg" viewBox="-34 -16 388 288" role="img" aria-label="Risk component radar chart"></svg></div>
           <div id="components"></div>
           <p class="mut" style="font-size:13px;line-height:1.55;margin:14px 0 0" id="verdictWhy"></p>
         </div>
@@ -638,17 +642,21 @@ function countUp(el, target, suffix=''){
 }
 
 // --- Data layer ---
-// 1) Deployed site: same-origin serverless proxy (/api/onchain) holding the
-//    CoinGecko key server-side — the key never reaches the browser.
-// 2) Fallback (proxy 501 / unreachable / static host): browser-stored key
-//    straight to CoinGecko, or GeckoTerminal public API with no key.
+// 1) User saved their own CoinGecko key: browser-direct to CoinGecko with
+//    their quota (key in localStorage only, never sent to our server).
+//    On auth/rate-limit/network failure: remember for the session, note it
+//    in settings, and fall back to the server proxy so the app never breaks.
+// 2) No key: same-origin serverless proxy (/api/onchain) holding the site's
+//    CoinGecko key server-side — that key never reaches the browser.
+// 3) Proxy unavailable (501/static host) with no key: GeckoTerminal public.
+let directKeyFailed=false, directFailMsg='';
 function cgConfig(){
   const key = localStorage.getItem('cgKey') || '';
   const mode = localStorage.getItem('cgMode') || 'demo';
   if (!key) return { base:'https://api.geckoterminal.com/api/v2', headers:{'Accept':'application/json'}, source:'GeckoTerminal public API (CoinGecko onchain data)' };
   return mode === 'pro'
-    ? { base:'https://pro-api.coingecko.com/api/v3/onchain', headers:{'Accept':'application/json','x-cg-pro-api-key':key}, source:'CoinGecko API (Pro/Analyst)' }
-    : { base:'https://api.coingecko.com/api/v3/onchain', headers:{'Accept':'application/json','x-cg-demo-api-key':key}, source:'CoinGecko API (Demo)' };
+    ? { base:'https://pro-api.coingecko.com/api/v3/onchain', headers:{'Accept':'application/json','x-cg-pro-api-key':key}, source:'CoinGecko API (your key)' }
+    : { base:'https://api.coingecko.com/api/v3/onchain', headers:{'Accept':'application/json','x-cg-demo-api-key':key}, source:'CoinGecko API (your key)' };
 }
 function apiError(status){
   if (status===404) return 'Token not found on Solana onchain data — check the mint address is a real SPL token mint.';
@@ -659,19 +667,36 @@ function apiError(status){
 }
 async function apiDirect(path){
   const c = cgConfig();
-  const r = await fetch(c.base + path, { headers: c.headers });
-  if (!r.ok) throw new Error(apiError(r.status));
+  let r;
+  try{ r = await fetch(c.base + path, { headers: c.headers }); }
+  catch(e){ const err=new Error('CoinGecko unreachable from your browser (network/CORS).'); err.status=0; throw err; }
+  if (!r.ok){ const err=new Error(apiError(r.status)); err.status=r.status; throw err; }
   return { json: await r.json(), source: c.source };
 }
 async function api(path){
+  const hasKey = !!(localStorage.getItem('cgKey')||'').trim();
+  if (hasKey && !directKeyFailed){
+    try{ return await apiDirect(path); }
+    catch(e){
+      if (e.status===404 || e.status===400) throw e; // valid answer, key is fine
+      directKeyFailed=true;
+      directFailMsg = e.message;
+      const note=document.getElementById('keyNote');
+      if (note) note.textContent = 'Your key could not be used ('+e.message+') — using the server proxy for the rest of this session. Re-save the key to retry.';
+      const st=document.getElementById('status');
+      if (st) st.textContent = 'Your CoinGecko key failed — fell back to the server proxy for this session.';
+      // fall through to proxy for this request
+    }
+  }
   try{
     const r = await fetch('/api/onchain?path=' + encodeURIComponent(path), { headers:{'Accept':'application/json'} });
     const isJson = (r.headers.get('content-type') || '').includes('json');
     if (r.ok && isJson) return { json: await r.json(), source:'CoinGecko API (server proxy)' };
     if (r.status !== 501 && isJson) throw new Error(apiError(r.status));
   }catch(e){
-    if (e.message && (e.message.startsWith('CoinGecko') || e.message.startsWith('Token not found'))) throw e;
+    if (e.message && (e.message.startsWith('CoinGecko') || e.message.startsWith('Token not found') || e.message.startsWith('That search'))) throw e;
   }
+  if (hasKey && directKeyFailed) throw new Error(directFailMsg || 'Your CoinGecko key failed and no server proxy is available.');
   return apiDirect(path);
 }
 
@@ -1562,7 +1587,11 @@ $('settingsBtn').addEventListener('click', ()=>{
 $('cgKey').value = localStorage.getItem('cgKey')||''; $('cgMode').value = localStorage.getItem('cgMode')||'demo';
 $('saveKey').addEventListener('click', ()=>{
   localStorage.setItem('cgKey',$('cgKey').value.trim()); localStorage.setItem('cgMode',$('cgMode').value);
-  $('status').textContent = $('cgKey').value.trim() ? 'CoinGecko API key saved in this browser.' : 'Key cleared — using GeckoTerminal public fallback.';
+  directKeyFailed=false; directFailMsg='';
+  const note=$('keyNote'); if (note) note.textContent='';
+  $('status').textContent = $('cgKey').value.trim()
+    ? 'Key saved in this browser only. Requests now go browser-direct to CoinGecko on your quota — the key never touches our server. If it fails, we fall back to the server proxy and tell you.'
+    : 'Key cleared — back to the server proxy (standalone runs use GeckoTerminal public data).';
   loadTrending();
 });
 document.querySelectorAll('.example').forEach(a=>a.addEventListener('click',()=>scan(a.dataset.mint)));
