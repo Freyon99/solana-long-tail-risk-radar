@@ -11,12 +11,19 @@ Search any Solana token by name/symbol or paste its mint address and get:
 3. **Position sizing calculator**: capital + risk % + stop distance → maximum sane position,
    hard-capped by pool liquidity (≤1% of reserve, tightened as risk rises), plus loss scenarios.
 4. **Visual risk dashboard** — animated risk gauge, 5-factor radar chart, buy/sell flow
-   donut (24h top-pool transactions), liquidity-by-pool bars, and a **30-day area price
-   chart** from the top pool's daily OHLCV closes (USD) with hover tooltip.
-5. **Top pools breakdown** — every top pool for the token (pair, DEX, liquidity, 24h volume,
-   pool age, 24h change, link out to the pool on GeckoTerminal), so liquidity concentration
-   across DEXes is visible. The token header also shows 1h / 6h / 24h price-change badges
-   from the top pool.
+   donut (24h top-pool transactions), liquidity-by-pool bars, and a **price chart** from
+   the top pool's OHLCV (USD): **Area / Line / Candles** × **1H / 24H / 7D / 30D**
+   timeframes, hover/touch OHLC tooltip, choice remembered in `localStorage`. The chart
+   is hardened against empty/flat/single-candle history, NaN rows and extreme outliers
+   (log scale beyond a 20× range) — a pool with no history shows an honest
+   "chart unavailable" state and never breaks the scan.
+5. **Top pools breakdown (up to 10)** — the token lookup's `include=top_pools` caps at 3
+   pools, so the app also fetches the extended pool list and shows the **top 10 by
+   liquidity** (pair, DEX name, liquidity + share of shown liquidity, 24h volume, pool
+   age, 24h change, link out to the pool on GeckoTerminal) in the table and the
+   liquidity bars, so concentration across DEXes is visible. If the extended call
+   fails it falls back to the 3 included pools and says so. The token header also
+   shows 1h / 6h / 24h price-change badges from the top pool.
 6. **Shareable verdict** — one click copies a plain-text summary (score, verdict, top red
    flags, max sane position, shareable `?mint=` link).
 7. **Live trending ticker + rail** — trending Solana pools stream in a ticker strip and a
@@ -63,11 +70,14 @@ CoinGecko onchain data is the core of the product — every number on screen com
 
 - `GET /onchain/networks/solana/tokens/{mint}?include=top_pools` — token price, total reserve
   (liquidity), 24h volume, FDV, market cap, top pools (age, price change, buy/sell flow).
+- `GET /onchain/networks/solana/tokens/{mint}/pools?include=dex&page=1` — extended pool
+  list (20 per page) behind the top-10 pools breakdown and liquidity bars.
 - `GET /onchain/networks/solana/trending_pools?include=base_token` — trending ticker + rail.
 - `GET /onchain/search/pools?query={name}&network=solana&include=base_token` — search by
   name/symbol with token logos; results are ranked exact-symbol + CoinGecko-listed first.
-- `GET /onchain/networks/solana/pools/{pool}/ohlcv/day?aggregate=1&limit=30&currency=usd&token=base|quote`
-  — top-pool daily OHLCV behind the area price chart.
+- `GET /onchain/networks/solana/pools/{pool}/ohlcv/{minute|hour|day}?aggregate=N&limit=M&currency=usd&token=base|quote`
+  — top-pool OHLCV behind the price chart (1H = 60×1m, 24H = 24×1h, 7D = 42×4h,
+  30D = 30×1d; all four shapes verified against the live proxy).
 
 ### Architecture: Frontend + Backend + Blockchain
 
@@ -85,12 +95,13 @@ CoinGecko onchain data is the core of the product — every number on screen com
 
 - **Frontend** (`index.html`, zero dependencies): terminal-style dashboard — sticky app shell
   with live trending ticker, search-by-name with logo dropdown, animated risk gauge,
-  5-factor radar chart, OHLCV area chart, buy/sell donut, liquidity bars, sizing sliders,
+  5-factor radar chart, OHLCV price chart (area/line/candles × 1H/24H/7D/30D),
+  buy/sell donut, liquidity bars, sizing sliders,
   compare, watchlist, wallet portfolio with allocation bars. Solana gradient
   (#9945FF → #14F195) identity with CoinGecko green (#8DC63F) reserved for data attribution.
 - **Backend** (`api/onchain.js`, dependency-free Node serverless function): holds the
-  CoinGecko key server-side, allowlists four Solana endpoint shapes (token lookup, trending
-  pools, pool OHLCV, name search pinned to Solana) with bounded query params, rejects everything else with `400`, and adds
+  CoinGecko key server-side, allowlists five Solana endpoint shapes (token lookup, token
+  pool list, trending pools, pool OHLCV, name search pinned to Solana) with bounded query params, rejects everything else with `400`, and adds
   a short CDN cache. **The API key never reaches the browser, the repo, or any response.**
 - **Blockchain** (Solana): Phantom wallet connect (connect only — the app never requests a
   transaction or message signature) or paste-any-address, read via public Solana mainnet RPC;
@@ -99,7 +110,7 @@ CoinGecko onchain data is the core of the product — every number on screen com
 - The proxy reads `COINGECKO_API_KEY` and `COINGECKO_API_MODE` (`pro` default, or `demo`)
   from environment variables. Pro/Analyst keys go to `pro-api.coingecko.com` with
   `x-cg-pro-api-key`; Demo keys to `api.coingecko.com` with `x-cg-demo-api-key`.
-- The proxy only forwards the four allowlisted Solana endpoint shapes above, with a small
+- The proxy only forwards the five allowlisted Solana endpoint shapes above, with a small
   set of validated, bounded query params, and rejects everything else with `400`.
   Successful responses carry a short CDN cache (`s-maxage=30, stale-while-revalidate=60`);
   upstream error statuses (401/429/…) pass through.

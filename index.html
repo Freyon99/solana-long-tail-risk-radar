@@ -185,12 +185,27 @@ label{font-size:13px;color:var(--mut);display:block;margin-bottom:6px;font-weigh
 .comp .why{color:var(--mut);font-size:12.5px;grid-column:1/-1;margin:-4px 0 2px;line-height:1.5}
 .bar{height:8px;background:rgba(7,12,18,.9);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.25,1)}
-.chartbox{position:relative}
+.chartbox{position:relative;min-height:210px}
 .chartbox svg{width:100%;display:block}
+.chartbox.loading svg{opacity:.45}
 .chart-tip{position:absolute;pointer-events:none;background:#0c141f;border:1px solid var(--line2);border-radius:9px;
   padding:7px 11px;font-size:12.5px;transform:translate(-50%,-115%);white-space:nowrap;display:none;z-index:3;
-  box-shadow:0 10px 24px rgba(0,0,0,.5)}
+  box-shadow:0 10px 24px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
 .chart-meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin-top:8px}
+.chart-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:rgba(7,12,18,.85);border:1px solid var(--line2);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:transparent;border:0;color:var(--mut);border-radius:7px;padding:6px 12px;
+  font-size:12.5px;font-weight:750;min-height:32px;cursor:pointer;font-family:inherit}
+.seg button:hover{color:var(--txt)}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(153,69,255,.55),rgba(20,241,149,.4));color:#fff}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.chart-state{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
+  padding:24px;color:var(--mut);font-size:14px;line-height:1.55;z-index:2}
+.chart-state.show{display:flex}
+.chart-state .box{max-width:460px;background:rgba(9,15,23,.88);border:1px dashed var(--line2);
+  border-radius:12px;padding:16px 20px}
+.chart-note{color:var(--warn);font-size:12.5px;margin-top:8px;display:none}
+.chart-note.show{display:block}
 .flow-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .donut-wrap{position:relative;width:150px;height:150px;flex:none}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -412,18 +427,33 @@ footer a{color:var(--cg);font-weight:700;text-decoration:none}
       </div>
     </section>
 
-    <section class="card reveal hidden" id="sparkBox" style="margin-top:18px">
-      <div class="row" style="justify-content:space-between">
+    <section class="card reveal" id="sparkBox" style="margin-top:18px">
+      <div class="row" style="justify-content:space-between;gap:12px;flex-wrap:wrap">
         <h3 class="section-title">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8 3 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Price history <span class="mut" style="font-weight:500;font-size:13px">(top pool, daily closes, USD)</span>
+          Price history <span class="mut" style="font-weight:500;font-size:13px">(top pool OHLCV, USD)</span>
         </h3>
         <span class="badge neutral" id="sparkChange">—</span>
       </div>
+      <div class="chart-controls" style="margin:12px 0 6px">
+        <div class="seg" role="group" aria-label="Chart type" id="chartTypeSeg">
+          <button type="button" data-chart-type="area" aria-pressed="true">Area</button>
+          <button type="button" data-chart-type="line" aria-pressed="false">Line</button>
+          <button type="button" data-chart-type="candles" aria-pressed="false">Candles</button>
+        </div>
+        <div class="seg" role="group" aria-label="Chart timeframe" id="chartTfSeg">
+          <button type="button" data-chart-tf="1H" aria-pressed="false">1H</button>
+          <button type="button" data-chart-tf="24H" aria-pressed="false">24H</button>
+          <button type="button" data-chart-tf="7D" aria-pressed="false">7D</button>
+          <button type="button" data-chart-tf="30D" aria-pressed="true">30D</button>
+        </div>
+      </div>
       <div class="chartbox" id="chartBox">
-        <svg id="sparkSvg" viewBox="0 0 720 210" preserveAspectRatio="none" role="img" aria-label="Price history area chart" style="height:210px"></svg>
+        <svg id="sparkSvg" viewBox="0 0 720 210" preserveAspectRatio="none" role="img" aria-label="Price history chart" style="height:210px"></svg>
+        <div class="chart-state" id="chartState" role="status" aria-live="polite"></div>
         <div class="chart-tip" id="chartTip"></div>
       </div>
+      <div class="chart-note" id="chartNote" role="status"></div>
       <div class="chart-meta" id="sparkMeta"></div>
     </section>
 
@@ -441,8 +471,8 @@ footer a{color:var(--cg);font-weight:700;text-decoration:none}
           </div>
         </div>
         <div>
-          <h3 class="section-title">Liquidity by pool</h3>
-          <p class="section-sub">Where the exit actually is. One thin pool carrying the price is a trap.</p>
+          <h3 class="section-title">Liquidity by pool <span class="mut" style="font-weight:500;font-size:13px">(top pools, up to 10)</span></h3>
+          <p class="section-sub">Where the exit actually is. One thin pool carrying the price is a trap. Share = % of the liquidity shown.</p>
           <div id="poolBars"></div>
         </div>
       </div>
@@ -484,11 +514,12 @@ footer a{color:var(--cg);font-weight:700;text-decoration:none}
     </section>
 
     <section class="card reveal" style="margin-top:18px">
-      <h3 class="section-title">Top pools breakdown</h3>
+      <h3 class="section-title">Top pools breakdown <span class="mut" style="font-weight:500;font-size:13px">(up to 10, sorted by liquidity)</span></h3>
       <div class="scrollx"><table>
-        <thead><tr><th>Pool</th><th>DEX</th><th class="num">Liquidity (USD)</th><th class="num">Volume 24h (USD)</th><th class="num">Age</th><th class="num">Δ 24h</th></tr></thead>
-        <tbody id="topPools"><tr><td colspan="6" class="mut">—</td></tr></tbody>
+        <thead><tr><th>Pool</th><th>DEX</th><th class="num">Liquidity (USD)</th><th class="num">Share</th><th class="num">Volume 24h (USD)</th><th class="num">Age</th><th class="num">Δ 24h</th></tr></thead>
+        <tbody id="topPools"><tr><td colspan="7" class="mut">—</td></tr></tbody>
       </table></div>
+      <p class="mut" style="font-size:12.5px;margin-top:10px" id="poolsNote" role="status"></p>
       <p class="attrib">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></p>
     </section>
   </div><!-- /result -->
@@ -777,18 +808,35 @@ function renderFlow(tx){
     : '<span class="mut">No 24h transaction data on the top pool.</span>';
 }
 
-// --- Liquidity by pool bars ---
-function renderPoolBars(poolObjs){
+// --- Pools: normalize, liquidity bars, breakdown table (up to 10) ---
+// include=top_pools on the token lookup caps at 3 pools, so after a scan we
+// fetch the extended list (/tokens/{mint}/pools?include=dex&page=1, 20/page)
+// and show the top 10 by liquidity. Any failure keeps the 3 included pools.
+function normalizePools(poolObjs, included){
+  const dexNames={};
+  for (const i of (included||[])) if (i?.type==='dex' && i.id) dexNames[i.id]=i.attributes?.name||i.id;
+  return (poolObjs||[]).filter(p=>p?.attributes).map(p=>{
+    const a=p.attributes, dexId=p.relationships?.dex?.data?.id||'';
+    return { name:a.name||'—', address:a.address||'', dex:dexNames[dexId]||dexId||'—',
+      liq:num(a.reserve_in_usd), vol:num(a.volume_usd?.h24),
+      chg:num(a.price_change_percentage?.h24), created:a.pool_created_at||null };
+  }).sort((x,y)=>(y.liq||0)-(x.liq||0)).slice(0,10);
+}
+function poolShare(pools, p){
+  const total=pools.reduce((s,x)=>s+(x.liq||0),0);
+  return (total>0 && p.liq!=null) ? p.liq/total*100 : null;
+}
+function renderPoolBars(pools){
   const el=$('poolBars');
-  if (!poolObjs.length){ el.innerHTML='<p class="mut">No pools returned.</p>'; return; }
-  const max=Math.max(...poolObjs.map(p=>num(p.attributes.reserve_in_usd)||0),1);
-  el.innerHTML=poolObjs.slice(0,6).map(p=>{
-    const a=p.attributes, liq=num(a.reserve_in_usd)||0, dex=p.relationships?.dex?.data?.id||'';
+  if (!pools.length){ el.innerHTML='<p class="mut">No pools returned.</p>'; return; }
+  const max=Math.max(...pools.map(p=>p.liq||0),1);
+  el.innerHTML=pools.map(p=>{
+    const liq=p.liq||0, share=poolShare(pools,p);
     const pct=Math.max(1.5, liq/max*100);
-    return `<div class="poolbar"><span><strong>${esc(a.name||'—')}</strong>
-      <span class="mut" style="font-size:12px"> ${esc(dex)}</span></span>
+    return `<div class="poolbar"><span><strong>${esc(p.name)}</strong>
+      <span class="mut" style="font-size:12px"> ${esc(p.dex)}</span></span>
       <span class="bar"><i style="width:${pct.toFixed(1)}%;background:linear-gradient(90deg,var(--vio),var(--acc2))"></i></span>
-      <span class="num"><strong>${fmt$(liq)}</strong></span></div>`;
+      <span class="num"><strong>${fmt$(p.liq)}</strong>${share!=null?` <span class="mut" style="font-size:12px">${share.toFixed(1)}%</span>`:''}</span></div>`;
   }).join('');
 }
 
@@ -833,17 +881,41 @@ function syncSizing(from){
 // --- Scan + result render ---
 function poolAgeDays(a){ return a?.pool_created_at ? (Date.now()-Date.parse(a.pool_created_at))/864e5 : null; }
 function fmtAge(d){ return d==null?'—':(d<1?(d*24).toFixed(1)+'h':d<90?d.toFixed(1)+'d':(d/30.4).toFixed(1)+'mo'); }
-function renderTopPools(poolObjs){
-  if (!poolObjs.length){ $('topPools').innerHTML = '<tr><td colspan="6" class="mut">No pools returned for this token.</td></tr>'; return; }
-  $('topPools').innerHTML = poolObjs.map(p=>{
-    const a=p.attributes, dex=p.relationships?.dex?.data?.id || '—';
-    const chg=num(a.price_change_percentage?.h24);
-    const gt = MINT_RE.test(a.address||'') ? `https://www.geckoterminal.com/solana/pools/${a.address}` : null;
-    return `<tr><td><strong>${esc(a.name||'—')}</strong>${gt?` <a href="${gt}" target="_blank" rel="noopener" title="Open pool on GeckoTerminal" style="font-size:12px">↗</a>`:''}<div class="mono mut">${esc(a.address||'')}</div></td>
-      <td>${esc(dex)}</td><td class="num">${fmt$(num(a.reserve_in_usd))}</td>
-      <td class="num">${fmt$(num(a.volume_usd?.h24))}</td><td class="num">${fmtAge(poolAgeDays(a))}</td>
-      <td class="num ${chg==null?'':chg>=0?'up':'down'}">${chg==null?'—':(chg>=0?'+':'')+chg.toFixed(1)+'%'}</td></tr>`;
+function renderTopPools(pools){
+  if (!pools.length){ $('topPools').innerHTML = '<tr><td colspan="7" class="mut">No pools returned for this token.</td></tr>'; return; }
+  $('topPools').innerHTML = pools.map(p=>{
+    const share=poolShare(pools,p);
+    const gt = MINT_RE.test(p.address||'') ? `https://www.geckoterminal.com/solana/pools/${p.address}` : null;
+    const age = p.created ? (Date.now()-Date.parse(p.created))/864e5 : null;
+    return `<tr><td><strong>${esc(p.name)}</strong>${gt?` <a href="${gt}" target="_blank" rel="noopener" title="Open pool on GeckoTerminal" style="font-size:12px">↗</a>`:''}<div class="mono mut">${esc(p.address)}</div></td>
+      <td>${esc(p.dex)}</td><td class="num">${fmt$(p.liq)}</td>
+      <td class="num">${share==null?'—':share.toFixed(1)+'%'}</td>
+      <td class="num">${fmt$(p.vol)}</td><td class="num">${fmtAge(age)}</td>
+      <td class="num ${p.chg==null?'':p.chg>=0?'up':'down'}">${p.chg==null?'—':fmtPct(p.chg).replace('▲ ','+').replace('▼ ','')}</td></tr>`;
   }).join('');
+}
+let poolsSeq=0;
+async function loadPools(mint, fallbackPoolObjs){
+  const seq=++poolsSeq;
+  const fallback=normalizePools(fallbackPoolObjs);
+  renderPoolBars(fallback); renderTopPools(fallback);
+  $('poolsNote').textContent = fallback.length
+    ? `Showing ${fallback.length} pool${fallback.length===1?'':'s'} from the token lookup — loading the extended pool list…` : '';
+  try{
+    const { json } = await api(`/networks/solana/tokens/${mint}/pools?include=dex&page=1`);
+    if (seq!==poolsSeq || current?.mint!==mint) return; // newer scan won
+    const pools=normalizePools(json?.data, json?.included);
+    if (!pools.length) throw new Error('empty pool list');
+    renderPoolBars(pools); renderTopPools(pools);
+    const returned=Array.isArray(json.data)?json.data.length:pools.length;
+    $('poolsNote').textContent =
+      `Showing top ${pools.length} of ${returned} pools returned (page 1), sorted by liquidity. Share = % of the liquidity shown.`;
+  }catch(e){
+    if (seq!==poolsSeq || current?.mint!==mint) return;
+    $('poolsNote').textContent = fallback.length
+      ? `Extended pool list unavailable right now — showing the ${fallback.length} pools included with the token lookup.`
+      : '';
+  }
 }
 
 async function scan(mint){
@@ -892,7 +964,7 @@ async function scan(mint){
       ['FDV', fmt$(r.fdv), r.liq&&r.fdv?(r.fdv/r.liq).toFixed(0)+'× liquidity':''],
       ['Market cap', fmt$(r.mcap), r.mcap?'tracked by CoinGecko':'not tracked yet'],
       ['Top pool age', fmtAge(r.ageDays), poolObjs[0]?.attributes?.name||''],
-      ['Pools found', String(poolObjs.length), 'DEX pools returned'],
+      ['DEX pools', 'up to 10', 'breakdown below, by liquidity'],
     ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="sub">${esc(s)}</div></div>`).join('');
     // gauge + radar + components
     renderGauge(r.score);
@@ -906,8 +978,7 @@ async function scan(mint){
     $('flags').innerHTML = r.flags.map(f=>
       `<li class="sev-${f.sev}"><span class="sev">${f.sev==='ok'?'clear':f.sev}</span><span>${esc(f.text)}</span></li>`).join('');
     renderFlow(r.tx);
-    renderPoolBars(poolObjs);
-    renderTopPools(poolObjs);
+    loadPools(mint, poolObjs);
     renderSizing();
     loadChart(poolObjs[0], mint);
     loadAuthority(mint);
@@ -925,78 +996,275 @@ $('copyMint').addEventListener('click', async ()=>{
   catch(e){ toast('Copy blocked by browser'); }
 });
 
-// --- Area price chart (top pool OHLCV daily closes, hover tooltip) ---
-let chartRows=[];
-async function loadChart(poolObj, mint){
-  const box=$('sparkBox'); box.classList.add('hidden'); chartRows=[];
-  const addr=poolObj?.attributes?.address;
-  if (!addr || !MINT_RE.test(addr)) return;
-  const rel=poolObj.relationships||{};
-  const side = rel.base_token?.data?.id==='solana_'+mint ? 'base'
-             : rel.quote_token?.data?.id==='solana_'+mint ? 'quote' : null;
-  if (!side) return;
-  try{
-    const { json } = await api(`/networks/solana/pools/${addr}/ohlcv/day?aggregate=1&limit=30&currency=usd&token=${side}`);
-    const rows=(json.data?.attributes?.ohlcv_list||[])
-      .map(r=>({ts:r[0],close:num(r[4])})).filter(r=>r.close!=null&&r.close>0)
-      .sort((a,b)=>a.ts-b.ts);
-    if (rows.length<2 || current?.mint!==mint) return;
-    chartRows=rows;
-    const closes=rows.map(r=>r.close), min=Math.min(...closes), max=Math.max(...closes),
-          last=closes[closes.length-1], first=closes[0];
-    const W=720,H=210,padX=8,padT=14,padB=22, span=(max-min)||Math.abs(max)*0.01||1;
-    const X=i=>padX+i*(W-2*padX)/(closes.length-1);
-    const Y=c=>padT+(1-(c-min)/span)*(H-padT-padB);
-    const line=closes.map((c,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(c).toFixed(1)}`).join(' ');
-    const area=`${line} L${X(closes.length-1).toFixed(1)} ${H-padB} L${X(0).toFixed(1)} ${H-padB} Z`;
-    const up=last>=first, col=up?'#14f195':'#ff5470';
-    const grid=[0,.25,.5,.75,1].map(f=>{ const y=padT+f*(H-padT-padB), v=max-f*span;
-      return `<line x1="${padX}" x2="${W-padX}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(120,160,200,.12)"/>
-              <text x="${W-padX}" y="${(y-4).toFixed(1)}" fill="#64798c" font-size="11" text-anchor="end">${esc(fmt$(v))}</text>`; }).join('');
-    $('sparkSvg').innerHTML =
-      `<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-         <stop offset="0%" stop-color="${col}" stop-opacity=".38"/>
-         <stop offset="60%" stop-color="#9945FF" stop-opacity=".14"/>
-         <stop offset="100%" stop-color="#9945FF" stop-opacity="0"/></linearGradient>
-       <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-         <stop offset="0%" stop-color="#9945FF"/><stop offset="100%" stop-color="${col}"/></linearGradient></defs>` +
-      grid +
-      `<path d="${area}" fill="url(#areaFill)"/>` +
-      `<path d="${line}" fill="none" stroke="url(#lineGrad)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` +
-      `<circle id="chartDot" r="4.5" fill="${col}" stroke="#070b10" stroke-width="2" style="display:none"/>` +
-      `<line id="chartLine" y1="${padT}" y2="${H-padB}" stroke="rgba(234,242,248,.35)" style="display:none"/>`;
-    const chg=(last/first-1)*100;
-    const chgEl=$('sparkChange');
-    chgEl.textContent=`${rows.length}d ${chg>=0?'▲ +':'▼ '}${chg.toFixed(1)}%`;
-    chgEl.className='badge '+(up?'ok':'bad');
-    const d0=new Date(rows[0].ts*1000).toLocaleDateString(), d1=new Date(rows[rows.length-1].ts*1000).toLocaleDateString();
-    $('sparkMeta').innerHTML =
-      `<span>${esc(d0)} → ${esc(d1)}</span><span>Low <strong>${fmt$(min)}</strong></span>` +
-      `<span>High <strong>${fmt$(max)}</strong></span><span>Last <strong>${fmt$(last)}</strong></span>` +
-      `<span>Pool ${esc(poolObj.attributes.name||'')}</span><span>Data by CoinGecko API</span>`;
-    box.classList.remove('hidden');
-  }catch(e){ /* OHLCV unavailable — chart stays hidden, rest of scan unaffected */ }
+// --- Price chart (top pool OHLCV: area / line / candles × 1H / 24H / 7D / 30D) ---
+// Hardened so a chart can never break a scan: every payload is sanitized,
+// all math is guarded (flat prices, single point, outliers, NaN), stale
+// responses from rapid token switching are dropped, and failures show an
+// honest "chart unavailable" state instead of hiding or throwing.
+const CHART_TFS = {
+  '1H':  { unit:'minute', aggregate:1, limit:60, label:'1H · 1m candles' },
+  '24H': { unit:'hour',   aggregate:1, limit:24, label:'24H · 1h candles' },
+  '7D':  { unit:'hour',   aggregate:4, limit:42, label:'7D · 4h candles' },
+  '30D': { unit:'day',    aggregate:1, limit:30, label:'30D · daily candles' },
+};
+const storeGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const storeSet = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
+let chartType = ['area','line','candles'].includes(storeGet('chartType')) ? storeGet('chartType') : 'area';
+let chartTf = CHART_TFS[storeGet('chartTf')] ? storeGet('chartTf') : '30D';
+let chartRows = [];        // sanitized rows for the current context+timeframe
+let chartCtx = null;       // { poolObj, mint, addr, side }
+let chartSeq = 0;          // race guard: only the latest request may render
+const chartCache = new Map(); // addr|side|tf -> rows (per session)
+
+// Price formatting that survives memecoin dust and absurd outliers:
+// $1.88e-6 instead of $0.00000188, $1.23e+12 instead of $1234567.89B.
+function fmtPrice(n){
+  if (n==null || !isFinite(n)) return '—';
+  const a = Math.abs(n);
+  if (a === 0) return '$0';
+  if (a >= 1e9 || a < 1e-4) return '$' + n.toExponential(2).replace('e+', 'e');
+  if (a >= 1000) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  if (a >= 1) return '$' + n.toFixed(2);
+  return '$' + String(Number(n.toPrecision(4)));
 }
-$('chartBox').addEventListener('mousemove', e=>{
-  if (!chartRows.length) return;
-  const svg=$('sparkSvg'), rect=svg.getBoundingClientRect();
-  const frac=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
-  const i=Math.round(frac*(chartRows.length-1)), row=chartRows[i];
-  const W=720,H=210,padX=8,padT=14,padB=22;
-  const closes=chartRows.map(r=>r.close), min=Math.min(...closes), max=Math.max(...closes), span=(max-min)||1;
-  const x=padX+i*(W-2*padX)/(chartRows.length-1), y=padT+(1-(row.close-min)/span)*(H-padT-padB);
-  const dot=$('chartDot'), line=$('chartLine'), tip=$('chartTip');
-  if (dot){ dot.setAttribute('cx',x); dot.setAttribute('cy',y); dot.style.display=''; }
-  if (line){ line.setAttribute('x1',x); line.setAttribute('x2',x); line.style.display=''; }
-  tip.style.display='block';
-  tip.style.left=(x/W*rect.width)+'px'; tip.style.top=(y/H*rect.height)+'px';
-  tip.innerHTML=`<strong>${fmt$(row.close)}</strong> · ${esc(new Date(row.ts*1000).toLocaleDateString())}`;
-});
-$('chartBox').addEventListener('mouseleave', ()=>{
-  $('chartTip').style.display='none';
-  const d=$('chartDot'), l=$('chartLine');
-  if (d) d.style.display='none'; if (l) l.style.display='none';
-});
+function fmtPct(p){
+  if (p==null || !isFinite(p)) return '—';
+  if (Math.abs(p) < 0.05) p = 0; // never show "-0.0%"
+  const a = Math.abs(p);
+  const s = a >= 1e6 ? p.toExponential(1).replace('e+', 'e')
+          : a >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 })
+          : p.toFixed(1);
+  return (p >= 0 ? '▲ +' : '▼ ') + s + '%';
+}
+// Keep only rows a chart can honestly draw. Repairs h/l around o/c,
+// drops null/NaN/zero/negative prices and duplicate timestamps.
+function sanitizeOhlcv(list){
+  if (!Array.isArray(list)) return [];
+  const byTs = new Map();
+  for (const r of list){
+    if (!Array.isArray(r) || r.length < 5) continue;
+    const ts = num(r[0]), o = num(r[1]), h = num(r[2]), l = num(r[3]), c = num(r[4]), v = num(r[5]);
+    if (ts==null || ts <= 0 || c==null || c <= 0) continue;
+    const open = (o!=null && o > 0) ? o : c;
+    const high = Math.max(open, c, (h!=null && h > 0) ? h : 0);
+    const low  = Math.min(open, c, (l!=null && l > 0) ? l : Infinity);
+    if (!isFinite(high) || !isFinite(low) || high <= 0 || low <= 0) continue;
+    byTs.set(ts, { ts, open, high, low, close: c, vol: (v!=null && v >= 0) ? v : 0 });
+  }
+  return [...byTs.values()].sort((a,b) => a.ts - b.ts);
+}
+// Scale: linear normally, log when the range spans >20× (fresh pump.fun
+// tokens, blow-off outliers) so one spike cannot flatten the whole chart.
+function chartScale(rows){
+  let min = Infinity, max = -Infinity;
+  for (const r of rows){ if (r.low < min) min = r.low; if (r.high > max) max = r.high; }
+  if (!isFinite(min) || !isFinite(max) || min <= 0 || max <= 0) return null;
+  const log = max / min > 20;
+  let lo = log ? Math.log10(min) : min, hi = log ? Math.log10(max) : max;
+  if (!(hi > lo)){ const pad = Math.abs(hi) * 0.01 || 0.01; lo -= pad; hi += pad; } // flat price
+  const span = hi - lo;
+  return { min, max, log,
+    frac: v => { const x = log ? Math.log10(Math.max(v, min)) : v;
+                 return Math.min(1, Math.max(0, (x - lo) / span)); },
+    at:   f => log ? Math.pow(10, lo + f * span) : lo + f * span };
+}
+const CH = { W:720, H:210, padX:10, padT:14, padB:22 };
+function chartX(i, n){ return n <= 1 ? CH.W/2 : CH.padX + i * (CH.W - 2*CH.padX) / (n - 1); }
+function chartY(scale, v){ return CH.padT + (1 - scale.frac(v)) * (CH.H - CH.padT - CH.padB); }
+function chartWhen(ts){
+  const d = new Date(ts * 1000);
+  if (isNaN(d)) return '';
+  return (chartTf === '1H' || chartTf === '24H')
+    ? d.toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })
+    : d.toLocaleDateString([], { month:'short', day:'numeric', year:'numeric' });
+}
+function chartState(html){ // overlay message; '' clears it
+  const el = $('chartState');
+  if (html){ el.innerHTML = `<div class="box">${html}</div>`; el.classList.add('show'); }
+  else { el.innerHTML = ''; el.classList.remove('show'); }
+}
+function chartNote(msg){
+  const el = $('chartNote');
+  el.textContent = msg || ''; el.classList.toggle('show', !!msg);
+}
+function syncChartControls(){
+  document.querySelectorAll('#chartTypeSeg button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.chartType === chartType)));
+  document.querySelectorAll('#chartTfSeg button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.chartTf === chartTf)));
+}
+function renderChart(){
+  const svg = $('sparkSvg');
+  try{
+    if (!chartRows.length){ svg.innerHTML = ''; return; }
+    const rows = chartRows, scale = chartScale(rows);
+    if (!scale) throw new Error('unscalable');
+    const first = rows[0].close, last = rows[rows.length-1].close;
+    const up = last >= first, col = up ? '#14f195' : '#ff5470';
+    const grid = [0,.25,.5,.75,1].map(f => {
+      const y = CH.padT + f * (CH.H - CH.padT - CH.padB), v = scale.at(1 - f);
+      return `<line x1="${CH.padX}" x2="${CH.W-CH.padX}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(120,160,200,.12)"/>` +
+             `<text x="${CH.W-CH.padX}" y="${(y-4).toFixed(1)}" fill="#7e95ab" font-size="11" text-anchor="end">${esc(fmtPrice(v))}</text>`;
+    }).join('');
+    let body = '';
+    if (chartType === 'candles'){
+      const slot = rows.length > 1 ? (CH.W - 2*CH.padX) / (rows.length - 1) : 40;
+      const bw = Math.max(1.5, Math.min(14, slot * 0.62));
+      body = rows.map((r,i) => {
+        const x = chartX(i, rows.length), cUp = r.close >= r.open, cc = cUp ? '#14f195' : '#ff5470';
+        const yO = chartY(scale, r.open), yC = chartY(scale, r.close);
+        const top = Math.min(yO, yC), hgt = Math.max(1.2, Math.abs(yC - yO));
+        return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${chartY(scale, r.high).toFixed(1)}" y2="${chartY(scale, r.low).toFixed(1)}" stroke="${cc}" stroke-width="1.2"/>` +
+               `<rect x="${(x-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" rx="1" fill="${cc}" fill-opacity="${cUp ? '.92' : '.92'}"/>`;
+      }).join('');
+    } else {
+      const line = rows.map((r,i) =>
+        `${i ? 'L' : 'M'}${chartX(i, rows.length).toFixed(1)} ${chartY(scale, r.close).toFixed(1)}`).join(' ');
+      if (chartType === 'area' && rows.length > 1){
+        const area = `${line} L${chartX(rows.length-1, rows.length).toFixed(1)} ${CH.H-CH.padB} L${chartX(0, rows.length).toFixed(1)} ${CH.H-CH.padB} Z`;
+        body += `<path d="${area}" fill="url(#areaFill)"/>`;
+      }
+      body += `<path d="${line}" fill="none" stroke="url(#lineGrad)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (rows.length === 1)
+        body += `<circle cx="${chartX(0,1)}" cy="${chartY(scale, last).toFixed(1)}" r="5" fill="${col}" stroke="#070b10" stroke-width="2"/>`;
+    }
+    svg.innerHTML =
+      `<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">` +
+        `<stop offset="0%" stop-color="${col}" stop-opacity=".38"/>` +
+        `<stop offset="60%" stop-color="#9945FF" stop-opacity=".14"/>` +
+        `<stop offset="100%" stop-color="#9945FF" stop-opacity="0"/></linearGradient>` +
+      `<linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">` +
+        `<stop offset="0%" stop-color="#9945FF"/><stop offset="100%" stop-color="${col}"/></linearGradient></defs>` +
+      grid + body +
+      `<circle id="chartDot" r="4.5" fill="${col}" stroke="#070b10" stroke-width="2" style="display:none"/>` +
+      `<line id="chartLine" y1="${CH.padT}" y2="${CH.H-CH.padB}" stroke="rgba(234,242,248,.35)" style="display:none"/>`;
+    svg.setAttribute('aria-label',
+      `Price history ${chartType} chart, ${CHART_TFS[chartTf].label}, ${rows.length} points, last ${fmtPrice(last)}`);
+    const chg = (rows.length > 1 && first > 0) ? (last / first - 1) * 100 : null;
+    const chgEl = $('sparkChange');
+    chgEl.textContent = chartTf + ' ' + fmtPct(chg);
+    chgEl.className = 'badge ' + (chg == null ? 'neutral' : up ? 'ok' : 'bad');
+    $('sparkMeta').innerHTML =
+      `<span>${esc(chartWhen(rows[0].ts))} → ${esc(chartWhen(rows[rows.length-1].ts))}</span>` +
+      `<span>Low <strong>${fmtPrice(scale.min)}</strong></span>` +
+      `<span>High <strong>${fmtPrice(scale.max)}</strong></span>` +
+      `<span>Last <strong>${fmtPrice(last)}</strong></span>` +
+      `<span>${rows.length} candle${rows.length === 1 ? '' : 's'}${scale.log ? ' · log scale' : ''}</span>` +
+      (chartCtx?.poolObj?.attributes?.name ? `<span>Pool ${esc(chartCtx.poolObj.attributes.name)}</span>` : '') +
+      `<span>Data by CoinGecko API</span>`;
+  }catch(e){
+    svg.innerHTML = '';
+    chartState('<strong>Chart unavailable.</strong><br>The price data for this pool could not be drawn safely. The rest of the scan is unaffected.');
+  }
+}
+async function fetchChart(){
+  if (!chartCtx) return;
+  const { poolObj, mint, addr, side } = chartCtx;
+  const tf = CHART_TFS[chartTf], seq = ++chartSeq;
+  const key = `${addr}|${side}|${chartTf}`;
+  chartNote('');
+  if (chartCache.has(key)){
+    chartRows = chartCache.get(key);
+    $('chartBox').classList.remove('loading'); chartState('');
+    if (!chartRows.length) chartState('<strong>No price history yet.</strong><br>This pool returned no OHLCV candles for this timeframe — common for brand-new pools. Try a shorter timeframe.');
+    if (chartRows.length === 1) chartNote('Only one candle so far for this timeframe — the chart will fill in as the pool trades.');
+    renderChart(); return;
+  }
+  const hadRows = chartRows.length > 0;
+  $('chartBox').classList.add('loading');
+  if (!hadRows) chartState('Loading price history…');
+  try{
+    const { json } = await api(`/networks/solana/pools/${addr}/ohlcv/${tf.unit}?aggregate=${tf.aggregate}&limit=${tf.limit}&currency=usd&token=${side}`);
+    if (seq !== chartSeq || current?.mint !== mint) return; // stale: a newer scan/timeframe won
+    const rows = sanitizeOhlcv(json?.data?.attributes?.ohlcv_list);
+    chartCache.set(key, rows);
+    chartRows = rows;
+    $('chartBox').classList.remove('loading');
+    if (!rows.length){
+      $('sparkSvg').innerHTML = '';
+      $('sparkChange').textContent = chartTf + ' —'; $('sparkChange').className = 'badge neutral';
+      $('sparkMeta').innerHTML = `<span>Pool ${esc(poolObj?.attributes?.name || '')}</span><span>Data by CoinGecko API</span>`;
+      chartState('<strong>No price history yet.</strong><br>This pool returned no OHLCV candles for this timeframe — common for brand-new pools. Try a shorter timeframe.');
+      return;
+    }
+    chartState('');
+    if (rows.length === 1) chartNote('Only one candle so far for this timeframe — the chart will fill in as the pool trades.');
+    renderChart();
+  }catch(e){
+    if (seq !== chartSeq || current?.mint !== mint) return;
+    $('chartBox').classList.remove('loading');
+    if (hadRows){
+      chartState('');
+      chartNote(`Couldn't load the ${chartTf} chart (${e.message || 'request failed'}) — showing the last loaded chart instead.`);
+      renderChart();
+    }else{
+      $('sparkSvg').innerHTML = '';
+      $('sparkChange').textContent = chartTf + ' —'; $('sparkChange').className = 'badge neutral';
+      chartState(`<strong>Chart unavailable.</strong><br>${esc(e.message || 'The price history request failed.')} The rest of the scan is unaffected — try another timeframe or rescan.`);
+    }
+  }
+}
+function loadChart(poolObj, mint){
+  chartSeq++; // invalidate any in-flight chart request from a previous scan
+  chartRows = []; chartNote('');
+  $('sparkSvg').innerHTML = '';
+  $('sparkChange').textContent = '—'; $('sparkChange').className = 'badge neutral';
+  $('sparkMeta').innerHTML = '<span>Data by CoinGecko API</span>';
+  syncChartControls();
+  const addr = poolObj?.attributes?.address;
+  const rel = poolObj?.relationships || {};
+  const side = rel.base_token?.data?.id === 'solana_' + mint ? 'base'
+             : rel.quote_token?.data?.id === 'solana_' + mint ? 'quote' : null;
+  if (!addr || !MINT_RE.test(addr) || !side){
+    chartCtx = null;
+    chartState('<strong>Chart unavailable.</strong><br>No top DEX pool was returned for this token, so there is no OHLCV price history to draw. The risk score above does not depend on the chart.');
+    return;
+  }
+  chartCtx = { poolObj, mint, addr, side };
+  fetchChart();
+}
+document.querySelectorAll('#chartTypeSeg button').forEach(b =>
+  b.addEventListener('click', () => {
+    chartType = b.dataset.chartType; storeSet('chartType', chartType);
+    syncChartControls(); renderChart();
+  }));
+document.querySelectorAll('#chartTfSeg button').forEach(b =>
+  b.addEventListener('click', () => {
+    if (chartTf === b.dataset.chartTf && chartRows.length) return;
+    chartTf = b.dataset.chartTf; storeSet('chartTf', chartTf);
+    syncChartControls(); fetchChart();
+  }));
+syncChartControls();
+function chartHover(clientX){
+  try{
+    if (!chartRows.length) return;
+    const svg = $('sparkSvg'), rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const frac = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const i = chartRows.length <= 1 ? 0 : Math.round(frac * (chartRows.length - 1));
+    const row = chartRows[i], scale = chartScale(chartRows);
+    if (!row || !scale) return;
+    const x = chartX(i, chartRows.length), y = chartY(scale, row.close);
+    const dot = $('chartDot'), line = $('chartLine'), tip = $('chartTip');
+    if (dot){ dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.style.display = ''; }
+    if (line){ line.setAttribute('x1', x); line.setAttribute('x2', x); line.style.display = ''; }
+    tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(x / CH.W * rect.width, 70), Math.max(70, rect.width - 70)) + 'px';
+    tip.style.top = (y / CH.H * rect.height) + 'px';
+    tip.innerHTML = `<strong>${fmtPrice(row.close)}</strong> · ${esc(chartWhen(row.ts))}` +
+      `<br><span class="mut">O ${fmtPrice(row.open)} · H ${fmtPrice(row.high)} · L ${fmtPrice(row.low)}</span>`;
+  }catch(e){ /* hover must never break the page */ }
+}
+$('chartBox').addEventListener('mousemove', e => chartHover(e.clientX));
+$('chartBox').addEventListener('touchmove', e => { if (e.touches[0]) chartHover(e.touches[0].clientX); }, { passive: true });
+function chartHoverEnd(){
+  $('chartTip').style.display = 'none';
+  const d = $('chartDot'), l = $('chartLine');
+  if (d) d.style.display = 'none'; if (l) l.style.display = 'none';
+}
+$('chartBox').addEventListener('mouseleave', chartHoverEnd);
+$('chartBox').addEventListener('touchend', chartHoverEnd);
+addEventListener('resize', chartHoverEnd);
 
 // --- Shareable verdict ---
 $('copyVerdict').addEventListener('click', async ()=>{
