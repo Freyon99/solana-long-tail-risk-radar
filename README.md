@@ -23,7 +23,12 @@ Search any Solana token by name/symbol or paste its mint address and get:
    age, 24h change, link out to the pool on GeckoTerminal) in the table and the
    liquidity bars, so concentration across DEXes is visible. If the extended call
    fails it falls back to the 3 included pools and says so. The token header also
-   shows 1h / 6h / 24h price-change badges from the top pool.
+   shows 1h / 6h / 24h price-change badges from the top pool, the stats grid adds
+   5m / 15m / 30m momentum, 1h buy/sell flow with 24h unique traders, 1h / 6h volume,
+   launchpad graduation status when present, and a link to the token's CoinGecko page
+   when listed. Fields fetched but deliberately not displayed: raw total supply /
+   normalized supply (RPC supply is shown instead), quote-token cross prices, and
+   sub-hour transaction windows (noise for a sizing decision).
 6. **Shareable verdict** — one click copies a plain-text summary (score, verdict, top red
    flags, max sane position, shareable `?mint=` link).
 7. **Live trending ticker + rail** — trending Solana pools stream in a ticker strip and a
@@ -64,7 +69,7 @@ Live app: https://solana-long-tail-risk-radar.vercel.app
 
 ![BONK scan result](docs/screenshot-bonk.png)
 
-## How CoinGecko is used
+## How CoinGecko API is used
 
 CoinGecko onchain data is the core of the product — every number on screen comes from it:
 

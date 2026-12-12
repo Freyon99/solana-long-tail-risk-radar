@@ -674,7 +674,10 @@ function riskModel(t, pool){
   const ageDays = pool?.pool_created_at ? (Date.now() - Date.parse(pool.pool_created_at)) / 864e5 : null;
   const chg24 = num(pool?.price_change_percentage?.h24), chg1 = num(pool?.price_change_percentage?.h1),
         chg6 = num(pool?.price_change_percentage?.h6);
-  const tx = pool?.transactions?.h24;
+  const tx = pool?.transactions?.h24, tx1 = pool?.transactions?.h1;
+  const chg5 = num(pool?.price_change_percentage?.m5), chg15 = num(pool?.price_change_percentage?.m15),
+        chg30 = num(pool?.price_change_percentage?.m30);
+  const launch = t.launchpad_details || null;
   const comps = [];
   comps.push({ name:'Liquidity depth', short:'Liquidity', weight:.30,
     score: liq==null ? 80 : 100*(1-clamp01((Math.log10(Math.max(liq,1))-4)/2)),
@@ -702,9 +705,11 @@ function riskModel(t, pool){
   if (stretch!=null && stretch>500) flags.push({sev:'med', text:`FDV is ${stretch.toFixed(0)}× liquidity — valuation is mostly paper.`});
   if (chg24!=null && chg24>100) flags.push({sev:'med', text:`Up ${chg24.toFixed(0)}% in 24h — chasing here means buying someone else's exit.`});
   if (tx && tx.sells>0 && tx.buys/tx.sells<0.4) flags.push({sev:'med', text:`Sell-heavy flow: ${tx.buys} buys vs ${tx.sells} sells in 24h.`});
+  if (launch && !launch.completed) flags.push({sev:'high', text:`Still on the launchpad bonding curve (${num(launch.graduation_percentage)?.toFixed(0) ?? '?'}% to graduation) — not yet migrated to a DEX pool.`});
+  if (chg30!=null && Math.abs(chg30)>20) flags.push({sev:'med', text:`${chg30>0?'Up':'Down'} ${Math.abs(chg30).toFixed(0)}% in 30 minutes — momentum this fast reverses just as fast.`});
   if (!mcap) flags.push({sev:'med', text:'No CoinGecko market cap — token is not tracked/listed on CoinGecko yet.'});
   if (!flags.length) flags.push({sev:'ok', text:'No major red flags from onchain data. Still verify the mint and contract authorities.'});
-  return { score, comps, flags, liq, vol, fdv, mcap, ageDays, chg24, chg1, chg6, tx };
+  return { score, comps, flags, liq, vol, fdv, mcap, ageDays, chg24, chg1, chg6, chg5, chg15, chg30, tx, tx1, launch, vol1:num(pool?.volume_usd?.h1), vol6:num(pool?.volume_usd?.h6) };
 }
 
 let current = null;
@@ -949,7 +954,7 @@ async function scan(mint){
     $('tokSym').textContent='('+r.symbol+')';
     $('tokMint').textContent=mint;
     const cg=$('cgBadge');
-    if (r.cgId){ cg.textContent='CoinGecko: '+r.cgId; cg.classList.remove('hidden'); }
+    if (r.cgId && /^[a-z0-9-]+$/.test(r.cgId)){ cg.innerHTML='<a href="https://www.coingecko.com/en/coins/'+r.cgId+'" target="_blank" rel="noopener" style="color:inherit">CoinGecko: '+esc(r.cgId)+' ↗</a>'; cg.classList.remove('hidden'); }
     else { cg.textContent='not listed on CoinGecko'; cg.classList.remove('hidden'); }
     $('tokPrice').textContent=fmt$(r.price);
     const setChg=(id,v,label)=>{ const el=$(id);
@@ -965,6 +970,10 @@ async function scan(mint){
       ['Market cap', fmt$(r.mcap), r.mcap?'tracked by CoinGecko':'not tracked yet'],
       ['Top pool age', fmtAge(r.ageDays), poolObjs[0]?.attributes?.name||''],
       ['DEX pools', 'up to 10', 'breakdown below, by liquidity'],
+      ['Momentum 5m / 15m / 30m', [r.chg5,r.chg15,r.chg30].map(v=>v==null?'—':(v>=0?'+':'')+v.toFixed(1)+'%').join(' · '), 'top pool price change'],
+      ['Flow 1h (top pool)', r.tx1 ? r.tx1.buys+' buys / '+r.tx1.sells+' sells' : '—', r.tx?.unique_traders!=null ? r.tx.unique_traders.toLocaleString()+' unique traders 24h' : ''],
+      ['Volume 1h / 6h', fmt$(r.vol1)+' / '+fmt$(r.vol6), 'top pool, USD'],
+      ...(r.launch ? [['Launchpad', r.launch.completed ? 'Graduated' : (num(r.launch.graduation_percentage)?.toFixed(0) ?? '?')+'% to graduation', r.launch.completed ? 'migrated to DEX pool' : 'still on bonding curve']] : []),
     ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="sub">${esc(s)}</div></div>`).join('');
     // gauge + radar + components
     renderGauge(r.score);
