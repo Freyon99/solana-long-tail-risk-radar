@@ -14,7 +14,9 @@ Search any Solana token by name/symbol or paste its mint address and get:
    donut (24h top-pool transactions), liquidity-by-pool bars, and a **30-day area price
    chart** from the top pool's daily OHLCV closes (USD) with hover tooltip.
 5. **Top pools breakdown** — every top pool for the token (pair, DEX, liquidity, 24h volume,
-   pool age, 24h change), so liquidity concentration across DEXes is visible.
+   pool age, 24h change, link out to the pool on GeckoTerminal), so liquidity concentration
+   across DEXes is visible. The token header also shows 1h / 6h / 24h price-change badges
+   from the top pool.
 6. **Shareable verdict** — one click copies a plain-text summary (score, verdict, top red
    flags, max sane position, shareable `?mint=` link).
 7. **Live trending ticker + rail** — trending Solana pools stream in a ticker strip and a
