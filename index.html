@@ -185,19 +185,25 @@ label{font-size:13px;color:var(--mut);display:block;margin-bottom:6px;font-weigh
 .comp .why{color:var(--mut);font-size:12.5px;grid-column:1/-1;margin:-4px 0 2px;line-height:1.5}
 .bar{height:8px;background:rgba(7,12,18,.9);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.25,1)}
-.chartbox{position:relative;min-height:210px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.chart-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.chart-legend{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;
+  margin:10px 0 2px;font-variant-numeric:tabular-nums;min-height:19px}
+.chart-legend strong{color:var(--txt);font-weight:750}
+.chart-legend .lg-when{color:var(--dim);font-weight:650}
+.chartbox{position:relative;min-height:300px;margin-top:4px;touch-action:pan-y}
 .chartbox svg{width:100%;display:block}
 .chartbox.loading svg{opacity:.45}
-.chart-tip{position:absolute;pointer-events:none;background:#0c141f;border:1px solid var(--line2);border-radius:9px;
-  padding:7px 11px;font-size:12.5px;transform:translate(-50%,-115%);white-space:nowrap;display:none;z-index:3;
+.chart-tip{position:absolute;pointer-events:none;background:rgba(12,20,31,.96);border:1px solid var(--line2);border-radius:9px;
+  padding:7px 11px;font-size:12.5px;transform:translate(-50%,-118%);white-space:nowrap;display:none;z-index:3;
   box-shadow:0 10px 24px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
-.chart-meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin-top:8px}
-.chart-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.seg{display:inline-flex;background:rgba(7,12,18,.85);border:1px solid var(--line2);border-radius:10px;padding:3px;gap:2px}
-.seg button{background:transparent;border:0;color:var(--mut);border-radius:7px;padding:6px 12px;
-  font-size:12.5px;font-weight:750;min-height:32px;cursor:pointer;font-family:inherit}
+.chart-meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin-top:8px}
+.chart-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:rgba(7,12,18,.85);border:1px solid var(--line2);border-radius:99px;padding:2.5px;gap:2px}
+.seg button{background:transparent;border:0;color:var(--mut);border-radius:99px;padding:4px 11px;
+  font-size:12px;font-weight:750;min-height:27px;cursor:pointer;font-family:inherit;transition:color .12s,background .12s}
 .seg button:hover{color:var(--txt)}
-.seg button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(153,69,255,.55),rgba(20,241,149,.4));color:#fff}
+.seg button[aria-pressed="true"]{background:linear-gradient(120deg,rgba(153,69,255,.75),rgba(20,241,149,.55));color:#fff}
 .seg button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .chart-state{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
   padding:24px;color:var(--mut);font-size:14px;line-height:1.55;z-index:2}
@@ -206,6 +212,7 @@ label{font-size:13px;color:var(--mut);display:block;margin-bottom:6px;font-weigh
   border-radius:12px;padding:16px 20px}
 .chart-note{color:var(--warn);font-size:12.5px;margin-top:8px;display:none}
 .chart-note.show{display:block}
+@media (max-width:640px){.chart-tools{margin-left:0}.seg button{padding:4px 9px}}
 .flow-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .donut-wrap{position:relative;width:150px;height:150px;flex:none}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -428,28 +435,29 @@ footer a{color:var(--cg);font-weight:700;text-decoration:none}
     </section>
 
     <section class="card reveal" id="sparkBox" style="margin-top:18px">
-      <div class="row" style="justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="chart-head">
         <h3 class="section-title">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8 3 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Price history <span class="mut" style="font-weight:500;font-size:13px">(top pool OHLCV, USD)</span>
         </h3>
-        <span class="badge neutral" id="sparkChange">—</span>
-      </div>
-      <div class="chart-controls" style="margin:12px 0 6px">
-        <div class="seg" role="group" aria-label="Chart type" id="chartTypeSeg">
-          <button type="button" data-chart-type="area" aria-pressed="true">Area</button>
-          <button type="button" data-chart-type="line" aria-pressed="false">Line</button>
-          <button type="button" data-chart-type="candles" aria-pressed="false">Candles</button>
+        <div class="chart-tools">
+          <div class="seg" role="group" aria-label="Chart type" id="chartTypeSeg">
+            <button type="button" data-chart-type="area" aria-pressed="true">Area</button>
+            <button type="button" data-chart-type="line" aria-pressed="false">Line</button>
+            <button type="button" data-chart-type="candles" aria-pressed="false">Candles</button>
+          </div>
+          <div class="seg" role="group" aria-label="Chart timeframe" id="chartTfSeg">
+            <button type="button" data-chart-tf="1H" aria-pressed="false">1H</button>
+            <button type="button" data-chart-tf="24H" aria-pressed="false">24H</button>
+            <button type="button" data-chart-tf="7D" aria-pressed="false">7D</button>
+            <button type="button" data-chart-tf="30D" aria-pressed="true">30D</button>
+          </div>
+          <span class="badge neutral" id="sparkChange">—</span>
         </div>
-        <div class="seg" role="group" aria-label="Chart timeframe" id="chartTfSeg">
-          <button type="button" data-chart-tf="1H" aria-pressed="false">1H</button>
-          <button type="button" data-chart-tf="24H" aria-pressed="false">24H</button>
-          <button type="button" data-chart-tf="7D" aria-pressed="false">7D</button>
-          <button type="button" data-chart-tf="30D" aria-pressed="true">30D</button>
-        </div>
       </div>
+      <div class="chart-legend" id="chartLegend" aria-live="off"></div>
       <div class="chartbox" id="chartBox">
-        <svg id="sparkSvg" viewBox="0 0 720 210" preserveAspectRatio="none" role="img" aria-label="Price history chart" style="height:210px"></svg>
+        <svg id="sparkSvg" viewBox="0 0 720 348" role="img" aria-label="Price history chart" style="height:348px"></svg>
         <div class="chart-state" id="chartState" role="status" aria-live="polite"></div>
         <div class="chart-tip" id="chartTip"></div>
       </div>
@@ -605,8 +613,9 @@ footer a{color:var(--cg);font-weight:700;text-decoration:none}
 const $ = id => document.getElementById(id);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt$ = n => n==null||!isFinite(n) ? '—' :
-  '$' + (Math.abs(n)>=1e9 ? (n/1e9).toFixed(2)+'B' : Math.abs(n)>=1e6 ? (n/1e6).toFixed(2)+'M' : Math.abs(n)>=1e3 ? (n/1e3).toFixed(1)+'K' :
-         Math.abs(n)>=1 ? n.toFixed(2) : n.toPrecision(3));
+  Math.abs(n) < 0.01 && n !== 0 ? fmtPrice(n) :
+  '$' + (Math.abs(n)>=1e12 ? (n/1e12).toFixed(2)+'T' : Math.abs(n)>=1e9 ? (n/1e9).toFixed(2)+'B' : Math.abs(n)>=1e6 ? (n/1e6).toFixed(2)+'M' : Math.abs(n)>=1e3 ? (n/1e3).toFixed(1)+'K' :
+         Math.abs(n)>=1 ? n.toFixed(2) : String(Number(n.toPrecision(3))));
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 // Token/pool names are attacker-controlled on Solana — never inject them raw.
@@ -1025,23 +1034,34 @@ let chartCtx = null;       // { poolObj, mint, addr, side }
 let chartSeq = 0;          // race guard: only the latest request may render
 const chartCache = new Map(); // addr|side|tf -> rows (per session)
 
-// Price formatting that survives memecoin dust and absurd outliers:
-// $1.88e-6 instead of $0.00000188, $1.23e+12 instead of $1234567.89B.
+// Price formatting that survives memecoin dust and absurd outliers, with
+// NO scientific notation anywhere in the UI. Tiny prices use the
+// subscript-zero convention traders read on DexScreener-style terminals:
+// $0.00000188 -> $0.0₅188 (the subscript counts the zeros after the point).
+const SUB_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
 function fmtPrice(n){
   if (n==null || !isFinite(n)) return '—';
-  const a = Math.abs(n);
-  if (a === 0) return '$0';
-  if (a >= 1e9 || a < 1e-4) return '$' + n.toExponential(2).replace('e+', 'e');
-  if (a >= 1000) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
-  if (a >= 1) return '$' + n.toFixed(2);
-  return '$' + String(Number(n.toPrecision(4)));
+  if (n === 0) return '$0';
+  const sign = n < 0 ? '−' : '', a = Math.abs(n);
+  if (a >= 1e12) return sign + '$' + (a/1e12).toFixed(2) + 'T';
+  if (a >= 1e9)  return sign + '$' + (a/1e9).toFixed(2) + 'B';
+  if (a >= 1e6)  return sign + '$' + (a/1e6).toFixed(2) + 'M';
+  if (a >= 1000) return sign + '$' + a.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  if (a >= 10)   return sign + '$' + String(Number(a.toFixed(2)));
+  if (a >= 1)    return sign + '$' + String(Number(a.toFixed(4)));   // $1, $0.9998-style precision for stables
+  if (a >= 0.01) return sign + '$' + String(Number(a.toPrecision(4)));
+  if (a >= 0.001) return sign + '$' + String(Number(a.toPrecision(3))); // $0.00174
+  const zeros = Math.max(0, -Math.floor(Math.log10(a)) - 1); // zeros between point and first digit
+  const digits = String(Math.round(a * Math.pow(10, zeros + 3))).padStart(3, '0');
+  const sub = String(zeros).split('').map(d => SUB_DIGITS[+d]).join('');
+  return sign + '$0.0' + sub + digits;
 }
 function fmtPct(p){
   if (p==null || !isFinite(p)) return '—';
   if (Math.abs(p) < 0.05) p = 0; // never show "-0.0%"
   const a = Math.abs(p);
-  const s = a >= 1e6 ? p.toExponential(1).replace('e+', 'e')
-          : a >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 })
+  const s = a >= 1e6 ? (p/1e6).toFixed(2) + 'M'
+          : a >= 1e3 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 })
           : p.toFixed(1);
   return (p >= 0 ? '▲ +' : '▼ ') + s + '%';
 }
@@ -1064,6 +1084,7 @@ function sanitizeOhlcv(list){
 }
 // Scale: linear normally, log when the range spans >20× (fresh pump.fun
 // tokens, blow-off outliers) so one spike cannot flatten the whole chart.
+// The visible range is padded so candles never touch the frame.
 function chartScale(rows){
   let min = Infinity, max = -Infinity;
   for (const r of rows){ if (r.low < min) min = r.low; if (r.high > max) max = r.high; }
@@ -1071,21 +1092,80 @@ function chartScale(rows){
   const log = max / min > 20;
   let lo = log ? Math.log10(min) : min, hi = log ? Math.log10(max) : max;
   if (!(hi > lo)){ const pad = Math.abs(hi) * 0.01 || 0.01; lo -= pad; hi += pad; } // flat price
+  const pad = (hi - lo) * 0.07; lo -= pad; hi += pad;
   const span = hi - lo;
-  return { min, max, log,
-    frac: v => { const x = log ? Math.log10(Math.max(v, min)) : v;
+  return { min, max, log, lo, hi,
+    frac: v => { const x = log ? Math.log10(Math.max(v, 1e-300)) : v;
                  return Math.min(1, Math.max(0, (x - lo) / span)); },
     at:   f => log ? Math.pow(10, lo + f * span) : lo + f * span };
 }
-const CH = { W:720, H:210, padX:10, padT:14, padB:22 };
-function chartX(i, n){ return n <= 1 ? CH.W/2 : CH.padX + i * (CH.W - 2*CH.padX) / (n - 1); }
-function chartY(scale, v){ return CH.padT + (1 - scale.frac(v)) * (CH.H - CH.padT - CH.padB); }
+// "Nice" axis ticks (1 / 2 / 2.5 / 5 × 10^k linear; decade multiples on log)
+// so labels land on round, readable prices instead of arbitrary fractions.
+function chartTicks(scale){
+  const ticks = [];
+  if (scale.log){
+    for (let e = Math.floor(scale.lo); e <= Math.ceil(scale.hi); e++)
+      for (const m of [1, 2, 5]){
+        const v = m * Math.pow(10, e);
+        if (v > scale.at(0) && v < scale.at(1)) ticks.push(v);
+      }
+    return ticks.length > 6 ? ticks.filter((_, i) => i % 2 === 0) : ticks;
+  }
+  const lo = scale.at(0), hi = scale.at(1), raw = (hi - lo) / 5;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || 10 * mag;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step)
+    if (v > 0) ticks.push(v);
+  return ticks;
+}
+// Geometry is measured from the real container width (1 SVG unit = 1 CSS
+// px) so axis text stays crisp at every size instead of being stretched.
+let CH = null; // { W,H,padL,plotR,priceT,priceB,volT,volB,axisW }
+function chartGeom(){
+  const box = $('chartBox');
+  const W = Math.max(300, Math.floor(box?.clientWidth || 720));
+  const H = W < 540 ? 300 : 348;
+  const axisW = W < 540 ? 74 : 88;
+  const xH = 24, volH = Math.round(H * 0.16), gap = 10;
+  const volB = H - xH, volT = volB - volH, priceB = volT - gap, priceT = 12;
+  return { W, H, axisW, padL: 6, plotR: W - axisW, priceT, priceB, volT, volB };
+}
+const chartSlot = (g, n) => (g.plotR - g.padL) / Math.max(1, n);
+const chartX = (g, i, n) => g.padL + chartSlot(g, n) * (i + 0.5);
+const chartY = (g, scale, v) => g.priceT + (1 - scale.frac(v)) * (g.priceB - g.priceT);
 function chartWhen(ts){
   const d = new Date(ts * 1000);
   if (isNaN(d)) return '';
   return (chartTf === '1H' || chartTf === '24H')
     ? d.toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })
     : d.toLocaleDateString([], { month:'short', day:'numeric', year:'numeric' });
+}
+function chartTickTime(ts){
+  const d = new Date(ts * 1000);
+  if (isNaN(d)) return '';
+  if (chartTf === '1H' || chartTf === '24H')
+    return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  if (chartTf === '7D')
+    return d.toLocaleDateString([], { month:'short', day:'numeric' }) + ' ' +
+           d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  return d.toLocaleDateString([], { month:'short', day:'numeric' });
+}
+// OHLCV legend above the chart: last candle by default, hovered candle
+// while the crosshair is active — like a real terminal.
+function chartLegend(row){
+  const el = $('chartLegend');
+  if (!el) return;
+  if (!row){ el.innerHTML = ''; return; }
+  const chg = row.open > 0 ? (row.close / row.open - 1) * 100 : null;
+  const cls = chg == null ? 'mut' : chg >= 0 ? 'up' : 'down';
+  el.innerHTML =
+    `<span class="lg-when">${esc(chartWhen(row.ts))}</span>` +
+    `<span>O <strong>${fmtPrice(row.open)}</strong></span>` +
+    `<span>H <strong>${fmtPrice(row.high)}</strong></span>` +
+    `<span>L <strong>${fmtPrice(row.low)}</strong></span>` +
+    `<span>C <strong>${fmtPrice(row.close)}</strong></span>` +
+    `<span class="${cls}">${esc(fmtPct(chg))}</span>` +
+    `<span>Vol <strong>${row.vol > 0 ? fmt$(row.vol) : '—'}</strong></span>`;
 }
 function chartState(html){ // overlay message; '' clears it
   const el = $('chartState');
@@ -1102,67 +1182,143 @@ function syncChartControls(){
   document.querySelectorAll('#chartTfSeg button').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.chartTf === chartTf)));
 }
+// Smooth path through points (Catmull-Rom → cubic Bézier, tension damped
+// so the line never overshoots into invented prices).
+function smoothPath(pts){
+  if (pts.length < 3)
+    return pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++){
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1],
+          p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
 function renderChart(){
   const svg = $('sparkSvg');
   try{
-    if (!chartRows.length){ svg.innerHTML = ''; return; }
+    if (!chartRows.length){ svg.innerHTML = ''; chartLegend(null); return; }
     const rows = chartRows, scale = chartScale(rows);
     if (!scale) throw new Error('unscalable');
-    const first = rows[0].close, last = rows[rows.length-1].close;
+    const g = CH = chartGeom(), n = rows.length;
+    svg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+    svg.style.height = g.H + 'px';
+    const first = rows[0].close, last = rows[n - 1].close;
+    const prev = n > 1 ? rows[n - 2].close : first;
     const up = last >= first, col = up ? '#14f195' : '#ff5470';
-    const grid = [0,.25,.5,.75,1].map(f => {
-      const y = CH.padT + f * (CH.H - CH.padT - CH.padB), v = scale.at(1 - f);
-      return `<line x1="${CH.padX}" x2="${CH.W-CH.padX}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(120,160,200,.12)"/>` +
-             `<text x="${CH.W-CH.padX}" y="${(y-4).toFixed(1)}" fill="#7e95ab" font-size="11" text-anchor="end">${esc(fmtPrice(v))}</text>`;
-    }).join('');
-    let body = '';
-    if (chartType === 'candles'){
-      const slot = rows.length > 1 ? (CH.W - 2*CH.padX) / (rows.length - 1) : 40;
-      const bw = Math.max(1.5, Math.min(14, slot * 0.62));
-      body = rows.map((r,i) => {
-        const x = chartX(i, rows.length), cUp = r.close >= r.open, cc = cUp ? '#14f195' : '#ff5470';
-        const yO = chartY(scale, r.open), yC = chartY(scale, r.close);
-        const top = Math.min(yO, yC), hgt = Math.max(1.2, Math.abs(yC - yO));
-        return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${chartY(scale, r.high).toFixed(1)}" y2="${chartY(scale, r.low).toFixed(1)}" stroke="${cc}" stroke-width="1.2"/>` +
-               `<rect x="${(x-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" rx="1" fill="${cc}" fill-opacity="${cUp ? '.92' : '.92'}"/>`;
+    const lastCol = last >= prev ? '#14f195' : '#ff5470';
+    const slot = chartSlot(g, n);
+
+    // --- grid + right price axis (tick label skipped where the
+    // last-price tag will sit, so they never overlap) ---
+    const lastY0 = chartY(g, scale, last);
+    let grid = '';
+    for (const v of chartTicks(scale)){
+      const y = chartY(g, scale, v);
+      grid += `<line x1="${g.padL}" x2="${g.plotR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(120,160,200,.10)"/>` +
+              (Math.abs(y - lastY0) < 13 ? '' :
+              `<text x="${g.plotR + 7}" y="${(y + 3.5).toFixed(1)}" fill="#7e95ab" font-size="11" font-variant-numeric="tabular-nums">${esc(fmtPrice(v))}</text>`);
+    }
+    // --- volume subplot ---
+    const maxVol = Math.max(...rows.map(r => r.vol));
+    let vol = `<line x1="${g.padL}" x2="${g.plotR}" y1="${g.volB}" y2="${g.volB}" stroke="rgba(120,160,200,.16)"/>` +
+              `<text x="${g.padL + 1}" y="${g.volT + 10}" fill="#5d7387" font-size="10" font-weight="700" letter-spacing=".08em">VOL</text>`;
+    if (maxVol > 0){
+      const bw = Math.max(1, Math.min(16, slot * 0.62));
+      vol += rows.map((r, i) => {
+        if (!(r.vol > 0)) return '';
+        const h = Math.max(1, (r.vol / maxVol) * (g.volB - g.volT - 2));
+        const x = chartX(g, i, n);
+        return `<rect x="${(x - bw/2).toFixed(1)}" y="${(g.volB - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${r.close >= r.open ? '#14f195' : '#ff5470'}" fill-opacity=".38"/>`;
       }).join('');
     } else {
-      const line = rows.map((r,i) =>
-        `${i ? 'L' : 'M'}${chartX(i, rows.length).toFixed(1)} ${chartY(scale, r.close).toFixed(1)}`).join(' ');
-      if (chartType === 'area' && rows.length > 1){
-        const area = `${line} L${chartX(rows.length-1, rows.length).toFixed(1)} ${CH.H-CH.padB} L${chartX(0, rows.length).toFixed(1)} ${CH.H-CH.padB} Z`;
-        body += `<path d="${area}" fill="url(#areaFill)"/>`;
-      }
-      body += `<path d="${line}" fill="none" stroke="url(#lineGrad)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-      if (rows.length === 1)
-        body += `<circle cx="${chartX(0,1)}" cy="${chartY(scale, last).toFixed(1)}" r="5" fill="${col}" stroke="#070b10" stroke-width="2"/>`;
+      vol += `<text x="${g.padL + 34}" y="${g.volT + 10}" fill="#5d7387" font-size="10.5">no volume reported for this pool</text>`;
     }
+    // --- x time axis ---
+    let xaxis = '';
+    const tickCount = Math.min(n, g.W < 540 ? 4 : 6);
+    const seen = new Set();
+    for (let k = 0; k < tickCount; k++){
+      const i = tickCount === 1 ? 0 : Math.round(k * (n - 1) / (tickCount - 1));
+      if (seen.has(i)) continue; seen.add(i);
+      const x = chartX(g, i, n);
+      const anchor = k === 0 ? 'start' : k === tickCount - 1 ? 'end' : 'middle';
+      const tx = k === 0 ? g.padL : k === tickCount - 1 ? g.plotR : x;
+      xaxis += `<text x="${tx.toFixed(1)}" y="${g.H - 7}" fill="#7e95ab" font-size="10.5" text-anchor="${anchor}">${esc(chartTickTime(rows[i].ts))}</text>`;
+    }
+    // --- price body ---
+    let body = '';
+    if (chartType === 'candles'){
+      const bw = Math.max(1.5, Math.min(16, slot * 0.64));
+      body = rows.map((r, i) => {
+        const x = chartX(g, i, n), cUp = r.close >= r.open, cc = cUp ? '#14f195' : '#ff5470';
+        const yO = chartY(g, scale, r.open), yC = chartY(g, scale, r.close);
+        const top = Math.min(yO, yC), hgt = Math.max(1.4, Math.abs(yC - yO));
+        return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${chartY(g, scale, r.high).toFixed(1)}" y2="${chartY(g, scale, r.low).toFixed(1)}" stroke="${cc}" stroke-width="1.2"/>` +
+               `<rect x="${(x - bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" rx="1.2" fill="${cc}"/>`;
+      }).join('');
+    } else {
+      const pts = rows.map((r, i) => [chartX(g, i, n), chartY(g, scale, r.close)]);
+      const line = smoothPath(pts);
+      if (chartType === 'area' && n > 1)
+        body += `<path d="${line} L${pts[n-1][0].toFixed(1)} ${g.priceB} L${pts[0][0].toFixed(1)} ${g.priceB} Z" fill="url(#areaFill)"/>`;
+      body += `<path d="${line}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (n === 1)
+        body += `<circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="5" fill="${col}" stroke="#070b10" stroke-width="2"/>`;
+    }
+    // --- high / low markers ---
+    let hiI = 0, loI = 0;
+    rows.forEach((r, i) => { if (r.high > rows[hiI].high) hiI = i; if (r.low < rows[loI].low) loI = i; });
+    const marker = (i, v, label, above) => {
+      const x = chartX(g, i, n), y = chartY(g, scale, v);
+      const tx = Math.min(Math.max(x, g.padL + 40), g.plotR - 44);
+      const ty = above ? Math.max(g.priceT + 9, y - 8) : Math.min(g.priceB - 3, y + 15);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#eef5fa"/>` +
+             `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#a9bfd1" font-size="10.5" font-weight="700" text-anchor="middle" font-variant-numeric="tabular-nums">${label} ${esc(fmtPrice(v))}</text>`;
+    };
+    const markers = n > 1 ? marker(hiI, scale.max, 'H', true) + marker(loI, scale.min, 'L', false) : '';
+    // --- last price line + axis tag + pulsing last point ---
+    const lastX = chartX(g, n - 1, n), lastY = chartY(g, scale, last);
+    const tagH = 19, tagY = Math.min(Math.max(lastY - tagH/2, g.priceT), g.priceB - tagH);
+    const lastMark =
+      `<line x1="${g.padL}" x2="${g.plotR}" y1="${lastY.toFixed(1)}" y2="${lastY.toFixed(1)}" stroke="${lastCol}" stroke-opacity=".55" stroke-dasharray="5 4"/>` +
+      `<rect x="${g.plotR + 2}" y="${tagY.toFixed(1)}" width="${g.axisW - 4}" height="${tagH}" rx="5" fill="${lastCol}"/>` +
+      `<text x="${g.plotR + g.axisW/2}" y="${(tagY + 13.5).toFixed(1)}" fill="#04150c" font-size="11" font-weight="800" text-anchor="middle" font-variant-numeric="tabular-nums">${esc(fmtPrice(last))}</text>` +
+      (REDUCED ? '' : `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="4" fill="none" stroke="${lastCol}" stroke-width="1.6">` +
+        `<animate attributeName="r" values="4;11" dur="1.8s" repeatCount="indefinite"/>` +
+        `<animate attributeName="stroke-opacity" values=".8;0" dur="1.8s" repeatCount="indefinite"/></circle>`) +
+      `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.6" fill="${lastCol}" stroke="#070b10" stroke-width="1.8"/>`;
+
     svg.innerHTML =
       `<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">` +
-        `<stop offset="0%" stop-color="${col}" stop-opacity=".38"/>` +
-        `<stop offset="60%" stop-color="#9945FF" stop-opacity=".14"/>` +
-        `<stop offset="100%" stop-color="#9945FF" stop-opacity="0"/></linearGradient>` +
-      `<linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">` +
-        `<stop offset="0%" stop-color="#9945FF"/><stop offset="100%" stop-color="${col}"/></linearGradient></defs>` +
-      grid + body +
-      `<circle id="chartDot" r="4.5" fill="${col}" stroke="#070b10" stroke-width="2" style="display:none"/>` +
-      `<line id="chartLine" y1="${CH.padT}" y2="${CH.H-CH.padB}" stroke="rgba(234,242,248,.35)" style="display:none"/>`;
+        `<stop offset="0%" stop-color="${col}" stop-opacity=".34"/>` +
+        `<stop offset="55%" stop-color="#9945FF" stop-opacity=".13"/>` +
+        `<stop offset="100%" stop-color="#9945FF" stop-opacity="0"/></linearGradient></defs>` +
+      grid + vol + body + markers + lastMark + xaxis +
+      `<g id="chartCross" style="display:none">` +
+        `<line id="chartLineV" y1="${g.priceT}" y2="${g.volB}" stroke="rgba(234,242,248,.4)" stroke-dasharray="4 4"/>` +
+        `<line id="chartLineH" x1="${g.padL}" x2="${g.plotR}" stroke="rgba(234,242,248,.28)" stroke-dasharray="4 4"/>` +
+        `<circle id="chartDot" r="4.5" fill="${col}" stroke="#070b10" stroke-width="2"/></g>`;
     svg.setAttribute('aria-label',
-      `Price history ${chartType} chart, ${CHART_TFS[chartTf].label}, ${rows.length} points, last ${fmtPrice(last)}`);
-    const chg = (rows.length > 1 && first > 0) ? (last / first - 1) * 100 : null;
+      `Price history ${chartType} chart, ${CHART_TFS[chartTf].label}, ${n} candles, last ${fmtPrice(last)}, high ${fmtPrice(scale.max)}, low ${fmtPrice(scale.min)}`);
+    chartLegend(rows[n - 1]);
+    const chg = (n > 1 && first > 0) ? (last / first - 1) * 100 : null;
     const chgEl = $('sparkChange');
     chgEl.textContent = chartTf + ' ' + fmtPct(chg);
     chgEl.className = 'badge ' + (chg == null ? 'neutral' : up ? 'ok' : 'bad');
     $('sparkMeta').innerHTML =
-      `<span>${esc(chartWhen(rows[0].ts))} → ${esc(chartWhen(rows[rows.length-1].ts))}</span>` +
+      `<span>${esc(chartWhen(rows[0].ts))} → ${esc(chartWhen(rows[n-1].ts))}</span>` +
       `<span>Low <strong>${fmtPrice(scale.min)}</strong></span>` +
       `<span>High <strong>${fmtPrice(scale.max)}</strong></span>` +
       `<span>Last <strong>${fmtPrice(last)}</strong></span>` +
-      `<span>${rows.length} candle${rows.length === 1 ? '' : 's'}${scale.log ? ' · log scale' : ''}</span>` +
+      `<span>${n} candle${n === 1 ? '' : 's'}${scale.log ? ' · log scale' : ''}</span>` +
       (chartCtx?.poolObj?.attributes?.name ? `<span>Pool ${esc(chartCtx.poolObj.attributes.name)}</span>` : '') +
       `<span>Data by CoinGecko API</span>`;
   }catch(e){
-    svg.innerHTML = '';
+    svg.innerHTML = ''; chartLegend(null);
     chartState('<strong>Chart unavailable.</strong><br>The price data for this pool could not be drawn safely. The rest of the scan is unaffected.');
   }
 }
@@ -1190,7 +1346,7 @@ async function fetchChart(){
     chartRows = rows;
     $('chartBox').classList.remove('loading');
     if (!rows.length){
-      $('sparkSvg').innerHTML = '';
+      $('sparkSvg').innerHTML = ''; chartLegend(null);
       $('sparkChange').textContent = chartTf + ' —'; $('sparkChange').className = 'badge neutral';
       $('sparkMeta').innerHTML = `<span>Pool ${esc(poolObj?.attributes?.name || '')}</span><span>Data by CoinGecko API</span>`;
       chartState('<strong>No price history yet.</strong><br>This pool returned no OHLCV candles for this timeframe — common for brand-new pools. Try a shorter timeframe.');
@@ -1207,7 +1363,7 @@ async function fetchChart(){
       chartNote(`Couldn't load the ${chartTf} chart (${e.message || 'request failed'}) — showing the last loaded chart instead.`);
       renderChart();
     }else{
-      $('sparkSvg').innerHTML = '';
+      $('sparkSvg').innerHTML = ''; chartLegend(null);
       $('sparkChange').textContent = chartTf + ' —'; $('sparkChange').className = 'badge neutral';
       chartState(`<strong>Chart unavailable.</strong><br>${esc(e.message || 'The price history request failed.')} The rest of the scan is unaffected — try another timeframe or rescan.`);
     }
@@ -1215,7 +1371,7 @@ async function fetchChart(){
 }
 function loadChart(poolObj, mint){
   chartSeq++; // invalidate any in-flight chart request from a previous scan
-  chartRows = []; chartNote('');
+  chartRows = []; chartNote(''); chartLegend(null);
   $('sparkSvg').innerHTML = '';
   $('sparkChange').textContent = '—'; $('sparkChange').className = 'badge neutral';
   $('sparkMeta').innerHTML = '<span>Data by CoinGecko API</span>';
@@ -1246,34 +1402,49 @@ document.querySelectorAll('#chartTfSeg button').forEach(b =>
 syncChartControls();
 function chartHover(clientX){
   try{
-    if (!chartRows.length) return;
+    if (!chartRows.length || !CH) return;
     const svg = $('sparkSvg'), rect = svg.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const frac = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    const i = chartRows.length <= 1 ? 0 : Math.round(frac * (chartRows.length - 1));
+    const g = CH, n = chartRows.length;
+    const px = (clientX - rect.left) / rect.width * g.W;
+    const i = Math.min(n - 1, Math.max(0, Math.floor((px - g.padL) / chartSlot(g, n))));
     const row = chartRows[i], scale = chartScale(chartRows);
     if (!row || !scale) return;
-    const x = chartX(i, chartRows.length), y = chartY(scale, row.close);
-    const dot = $('chartDot'), line = $('chartLine'), tip = $('chartTip');
-    if (dot){ dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.style.display = ''; }
-    if (line){ line.setAttribute('x1', x); line.setAttribute('x2', x); line.style.display = ''; }
+    const x = chartX(g, i, n), y = chartY(g, scale, row.close);
+    const cross = $('chartCross'), tip = $('chartTip');
+    if (cross){
+      cross.style.display = '';
+      const v = $('chartLineV'), h = $('chartLineH'), dot = $('chartDot');
+      if (v){ v.setAttribute('x1', x); v.setAttribute('x2', x); }
+      if (h){ h.setAttribute('y1', y); h.setAttribute('y2', y); }
+      if (dot){ dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+                dot.setAttribute('fill', row.close >= row.open ? '#14f195' : '#ff5470'); }
+    }
+    chartLegend(row);
+    const chg = row.open > 0 ? (row.close / row.open - 1) * 100 : null;
     tip.style.display = 'block';
-    tip.style.left = Math.min(Math.max(x / CH.W * rect.width, 70), Math.max(70, rect.width - 70)) + 'px';
-    tip.style.top = (y / CH.H * rect.height) + 'px';
-    tip.innerHTML = `<strong>${fmtPrice(row.close)}</strong> · ${esc(chartWhen(row.ts))}` +
-      `<br><span class="mut">O ${fmtPrice(row.open)} · H ${fmtPrice(row.high)} · L ${fmtPrice(row.low)}</span>`;
+    tip.style.left = Math.min(Math.max(x / g.W * rect.width, 76), Math.max(76, rect.width - 76)) + 'px';
+    tip.style.top = Math.max(44, y / g.H * rect.height) + 'px';
+    tip.innerHTML = `<strong>${fmtPrice(row.close)}</strong> <span class="${chg != null && chg < 0 ? 'down' : 'up'}">${esc(fmtPct(chg))}</span>` +
+      `<br><span class="mut">${esc(chartWhen(row.ts))} · Vol ${row.vol > 0 ? fmt$(row.vol) : '—'}</span>`;
   }catch(e){ /* hover must never break the page */ }
 }
 $('chartBox').addEventListener('mousemove', e => chartHover(e.clientX));
 $('chartBox').addEventListener('touchmove', e => { if (e.touches[0]) chartHover(e.touches[0].clientX); }, { passive: true });
 function chartHoverEnd(){
   $('chartTip').style.display = 'none';
-  const d = $('chartDot'), l = $('chartLine');
-  if (d) d.style.display = 'none'; if (l) l.style.display = 'none';
+  const c = $('chartCross'); if (c) c.style.display = 'none';
+  if (chartRows.length) chartLegend(chartRows[chartRows.length - 1]);
 }
 $('chartBox').addEventListener('mouseleave', chartHoverEnd);
 $('chartBox').addEventListener('touchend', chartHoverEnd);
-addEventListener('resize', chartHoverEnd);
+// Geometry is measured in CSS px, so a resize needs a re-render (debounced).
+let chartResizeT = null;
+addEventListener('resize', () => {
+  chartHoverEnd();
+  clearTimeout(chartResizeT);
+  chartResizeT = setTimeout(() => { if (chartRows.length) renderChart(); }, 160);
+});
 
 // --- Shareable verdict ---
 $('copyVerdict').addEventListener('click', async ()=>{

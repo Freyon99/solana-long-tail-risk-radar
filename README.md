@@ -13,7 +13,10 @@ Search any Solana token by name/symbol or paste its mint address and get:
 4. **Visual risk dashboard** — animated risk gauge, 5-factor radar chart, buy/sell flow
    donut (24h top-pool transactions), liquidity-by-pool bars, and a **price chart** from
    the top pool's OHLCV (USD): **Area / Line / Candles** × **1H / 24H / 7D / 30D**
-   timeframes, hover/touch OHLC tooltip, choice remembered in `localStorage`. The chart
+   timeframes, hand-drawn SVG (no chart library) with a volume subplot, crosshair +
+   OHLCV legend, last-price axis tag, high/low markers and subscript-zero price
+   formatting for memecoin dust (`$0.0₅188`, never scientific notation); hover/touch
+   supported, choice remembered in `localStorage`. The chart
    is hardened against empty/flat/single-candle history, NaN rows and extreme outliers
    (log scale beyond a 20× range) — a pool with no history shows an honest
    "chart unavailable" state and never breaks the scan.
