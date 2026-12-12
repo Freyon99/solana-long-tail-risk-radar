@@ -16,7 +16,20 @@ Paste any Solana token mint address and get:
 5. **Shareable verdict** — one click copies a plain-text summary (score, verdict, top red
    flags, max sane position, shareable `?mint=` link).
 6. **Trending Solana pools** board — click any pool to scan its base token.
-7. **Wallet portfolio risk (read-only)** — connect Phantom or paste any Solana wallet address:
+7. **Mint authority & holder concentration** — read directly from Solana mainnet RPC
+   (`getAccountInfo` jsonParsed + `getTokenLargestAccounts`): mint/freeze authority
+   (renounced vs live, with plain-English consequences), decimals, supply, and top-1/top-10
+   holder share of supply. Shown as auditable facts **outside** the 0–100 score — the model
+   is unchanged, nothing is silently reweighted. The public RPC rate-limits
+   `getTokenLargestAccounts`, so concentration may show as unavailable while authority
+   facts remain exact.
+8. **Compare mode** — scan a second mint and compare score, liquidity, volume, FDV, pool
+   age and max sane position side by side at the same sizing inputs; the safer token is
+   highlighted.
+9. **Watchlist & scan history** — scanned tokens are remembered in `localStorage` (no
+   account) with last score and timestamp; rescan fetches fresh data and shows the score
+   delta vs the previous scan.
+10. **Wallet portfolio risk (read-only)** — connect Phantom or paste any Solana wallet address:
    SOL balance and SPL holdings are read from Solana mainnet RPC and your top 5 holdings are
    auto-scanned with the same risk model. No signing is ever requested.
 
@@ -56,7 +69,7 @@ CoinGecko onchain data is the core of the product — every number on screen com
 │ sparkline, wallet UI    │   │ key from env vars, Solana-only  │   │ pool OHLCV                       │
 │                         │   │ endpoint allowlist, CDN cache   │   │                                  │
 │ Phantom connect         │   └─────────────────────────────────┘   │ Solana mainnet RPC (read-only)   │
-│ (read-only, no signing) │────────────────────────────────────────▶│ getBalance ·                     │
+│ (read-only, no signing) │────────────────────────────────────────▶│ getBalance · getAccountInfo ·    │
 └─────────────────────────┘                                         │ getTokenAccountsByOwner          │
                                                                     └──────────────────────────────────┘
 ```
@@ -83,7 +96,9 @@ CoinGecko onchain data is the core of the product — every number on screen com
   use), otherwise to GeckoTerminal's public API — CoinGecko's onchain DEX data source, same
   response schema — so the demo works for anyone, key or not, including as a plain static file.
 
-Attribution ("Data provided by CoinGecko") is shown in the UI footer.
+Attribution ("Data by CoinGecko API", linked to coingecko.com) is shown close to the data —
+under the scan result, trending board and compare table — and in the footer, per the
+CoinGecko attribution guide / Long Tail Builder Kit. No endorsement is implied.
 
 ## How Solana is used
 
@@ -102,6 +117,11 @@ The product is Solana-native, in two ways:
    Limits: Token-2022 holdings are not included, holding amounts are token units (not USD
    value), and the public RPC is rate-limited — the UI surfaces that error clearly instead
    of failing silently.
+3. **Mint authority & holders**: every scan also reads the mint account itself via
+   `getAccountInfo` (mint/freeze authority, decimals, supply) and attempts
+   `getTokenLargestAccounts` for top-holder concentration (BigInt share-of-supply math).
+   Token-2022 mints or RPC rate limits degrade to a clearly-labeled "unavailable" state —
+   the scan never breaks. These facts are displayed next to the score, not folded into it.
 
 ## Run it
 
