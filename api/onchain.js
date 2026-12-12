@@ -4,7 +4,7 @@
 // (COINGECKO_API_KEY, COINGECKO_API_MODE=demo|pro) and is never sent to the
 // browser, logged, or included in any response.
 //
-// Only three Solana endpoint shapes are allowlisted; everything else is rejected
+// Only four Solana endpoint shapes are allowlisted; everything else is rejected
 // with 400 before any upstream call is made. When no key is configured the
 // proxy returns 501 { error: "no_key" } so the frontend can fall back to
 // its browser-key / GeckoTerminal public data path.
@@ -13,11 +13,12 @@ const BASE58_MINT = "[1-9A-HJ-NP-Za-km-z]{32,44}";
 const TOKEN_PATH = new RegExp(`^/networks/solana/tokens/${BASE58_MINT}$`);
 const TRENDING_PATH = /^\/networks\/solana\/trending_pools$/;
 const OHLCV_PATH = new RegExp(`^/networks/solana/pools/${BASE58_MINT}/ohlcv/(day|hour|minute)$`);
+const SEARCH_PATH = /^\/search\/pools$/;
 
 // Validate the requested upstream path + query against the allowlist.
 // Returns a normalized "pathname?query" string, or null if not allowed.
 function validatePath(raw) {
-  if (typeof raw !== "string" || !raw.startsWith("/networks/solana/")) return null;
+  if (typeof raw !== "string" || !(raw.startsWith("/networks/solana/") || raw.startsWith("/search/pools"))) return null;
   if (/(\.\.|%2e|\\|\/\/)/i.test(raw)) return null; // no dot-segments / tricks
   let url;
   try {
@@ -85,6 +86,31 @@ function validatePath(raw) {
     }
     const qs = out.toString();
     return url.pathname + (qs ? `?${qs}` : "");
+  }
+
+  if (SEARCH_PATH.test(url.pathname)) {
+    // Token search by name/symbol, pinned to Solana. Bounded query only:
+    // letters/digits/space/dot/dash/underscore, 1..64 chars. network is
+    // forced to solana in the output regardless of what was requested.
+    const q = get("query");
+    if (!q || !/^[A-Za-z0-9 ._-]{1,64}$/.test(q.trim())) return null;
+    const out = new URLSearchParams();
+    out.set("query", q.trim());
+    out.set("network", "solana");
+    for (const [name, value] of params) {
+      if (name === "query" || name === "network") {
+        if (name === "network" && value !== "solana") return null;
+      } else if (name === "include") {
+        if (value !== "base_token") return null;
+        out.set("include", value);
+      } else if (name === "page") {
+        if (!/^[1-9]\d{0,2}$/.test(value)) return null;
+        out.set("page", value);
+      } else {
+        return null;
+      }
+    }
+    return url.pathname + "?" + out.toString();
   }
 
   return null;

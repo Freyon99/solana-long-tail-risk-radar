@@ -2,7 +2,7 @@
 
 **Not "which token will pump?" — "how much can I safely put into this token?"**
 
-Paste any Solana token mint address and get:
+Search any Solana token by name/symbol or paste its mint address and get:
 
 1. **Risk score 0–100** with a fully transparent breakdown (liquidity depth, volume/liquidity
    churn, pool age, volatility, FDV-vs-liquidity stretch) — every component shows its inputs.
@@ -10,28 +10,33 @@ Paste any Solana token mint address and get:
    wash-trading churn, paper FDV, sell-heavy flow, no CoinGecko listing).
 3. **Position sizing calculator**: capital + risk % + stop distance → maximum sane position,
    hard-capped by pool liquidity (≤1% of reserve, tightened as risk rises), plus loss scenarios.
-4. **Top pools breakdown** — every top pool for the token (pair, DEX, liquidity, 24h volume,
-   pool age, 24h change), so liquidity concentration across DEXes is visible, plus a
-   **30-day price sparkline** from the top pool's daily OHLCV closes (USD).
-5. **Shareable verdict** — one click copies a plain-text summary (score, verdict, top red
+4. **Visual risk dashboard** — animated risk gauge, 5-factor radar chart, buy/sell flow
+   donut (24h top-pool transactions), liquidity-by-pool bars, and a **30-day area price
+   chart** from the top pool's daily OHLCV closes (USD) with hover tooltip.
+5. **Top pools breakdown** — every top pool for the token (pair, DEX, liquidity, 24h volume,
+   pool age, 24h change), so liquidity concentration across DEXes is visible.
+6. **Shareable verdict** — one click copies a plain-text summary (score, verdict, top red
    flags, max sane position, shareable `?mint=` link).
-6. **Trending Solana pools** board — click any pool to scan its base token.
-7. **Mint authority & holder concentration** — read directly from Solana mainnet RPC
+7. **Live trending ticker + rail** — trending Solana pools stream in a ticker strip and a
+   right-rail board with token logos, prices and 24h change; click any pool to scan it.
+   **Search by name/symbol** uses CoinGecko's onchain pool search (Solana-pinned), ranked
+   exact-symbol + CoinGecko-listed first so impostor tokens don't win on liquidity alone.
+8. **Mint authority & holder concentration** — read directly from Solana mainnet RPC
    (`getAccountInfo` jsonParsed + `getTokenLargestAccounts`): mint/freeze authority
    (renounced vs live, with plain-English consequences), decimals, supply, and top-1/top-10
    holder share of supply. Shown as auditable facts **outside** the 0–100 score — the model
    is unchanged, nothing is silently reweighted. The public RPC rate-limits
    `getTokenLargestAccounts`, so concentration may show as unavailable while authority
    facts remain exact.
-8. **Compare mode** — scan a second mint and compare score, liquidity, volume, FDV, pool
+9. **Compare mode** — scan a second mint and compare score, liquidity, volume, FDV, pool
    age and max sane position side by side at the same sizing inputs; the safer token is
    highlighted.
-9. **Watchlist & scan history** — scanned tokens are remembered in `localStorage` (no
+10. **Watchlist & scan history** — scanned tokens are remembered in `localStorage` (no
    account) with last score and timestamp; rescan fetches fresh data and shows the score
    delta vs the previous scan.
-10. **Wallet portfolio risk (read-only)** — connect Phantom or paste any Solana wallet address:
+11. **Wallet portfolio risk (read-only)** — connect Phantom or paste any Solana wallet address:
    SOL balance and SPL holdings are read from Solana mainnet RPC and your top 5 holdings are
-   auto-scanned with the same risk model. No signing is ever requested.
+   auto-scanned with the same risk model, with USD allocation bars. No signing is ever requested.
 
 Built for the CoinGecko × Superteam **Long Tail** hackathon (Trading & Financial Markets track).
 Live app: https://solana-long-tail-risk-radar.vercel.app
@@ -42,11 +47,11 @@ Live app: https://solana-long-tail-risk-radar.vercel.app
 
 ![Home with trending Solana pools](docs/screenshot-home.png)
 
-**Scanning USDC — risk score 19/100 with transparent component breakdown, red flags, and position sizing**
+**Scanning USDC — low risk score with gauge, radar breakdown, red flags, and position sizing (scores move with live data)**
 
 ![USDC scan result](docs/screenshot-usdc.png)
 
-**Scanning BONK — an established memecoin scores 7/100; deep liquidity and an old top pool keep every component low**
+**Scanning BONK — an established memecoin scores low; deep liquidity and an old top pool keep every component down**
 
 ![BONK scan result](docs/screenshot-bonk.png)
 
@@ -56,17 +61,19 @@ CoinGecko onchain data is the core of the product — every number on screen com
 
 - `GET /onchain/networks/solana/tokens/{mint}?include=top_pools` — token price, total reserve
   (liquidity), 24h volume, FDV, market cap, top pools (age, price change, buy/sell flow).
-- `GET /onchain/networks/solana/trending_pools?include=base_token` — trending Solana pools board.
+- `GET /onchain/networks/solana/trending_pools?include=base_token` — trending ticker + rail.
+- `GET /onchain/search/pools?query={name}&network=solana&include=base_token` — search by
+  name/symbol with token logos; results are ranked exact-symbol + CoinGecko-listed first.
 - `GET /onchain/networks/solana/pools/{pool}/ohlcv/day?aggregate=1&limit=30&currency=usd&token=base|quote`
-  — top-pool daily OHLCV behind the price sparkline.
+  — top-pool daily OHLCV behind the area price chart.
 
 ### Architecture: Frontend + Backend + Blockchain
 
 ```
 ┌─ Frontend ──────────────┐   ┌─ Backend ───────────────────────┐   ┌─ Data / Blockchain ──────────────┐
 │ index.html              │   │ api/onchain.js                  │   │ CoinGecko onchain API (solana)   │
-│ risk model, sizing,     │──▶│ Vercel serverless proxy:        │──▶│ tokens · top pools · trending ·  │
-│ sparkline, wallet UI    │   │ key from env vars, Solana-only  │   │ pool OHLCV                       │
+│ search, risk dashboard, │──▶│ Vercel serverless proxy:        │──▶│ tokens · pools · trending ·      │
+│ gauge/radar/charts,     │   │ key from env vars, Solana-only  │   │ search · pool OHLCV              │
 │                         │   │ endpoint allowlist, CDN cache   │   │                                  │
 │ Phantom connect         │   └─────────────────────────────────┘   │ Solana mainnet RPC (read-only)   │
 │ (read-only, no signing) │────────────────────────────────────────▶│ getBalance · getAccountInfo ·    │
@@ -74,11 +81,14 @@ CoinGecko onchain data is the core of the product — every number on screen com
                                                                     └──────────────────────────────────┘
 ```
 
-- **Frontend** (`index.html`, zero dependencies): transparent risk model, position sizing,
-  top-pools table, OHLCV sparkline, copy-verdict, trending board, wallet portfolio view.
+- **Frontend** (`index.html`, zero dependencies): terminal-style dashboard — sticky app shell
+  with live trending ticker, search-by-name with logo dropdown, animated risk gauge,
+  5-factor radar chart, OHLCV area chart, buy/sell donut, liquidity bars, sizing sliders,
+  compare, watchlist, wallet portfolio with allocation bars. Solana gradient
+  (#9945FF → #14F195) identity with CoinGecko green (#8DC63F) reserved for data attribution.
 - **Backend** (`api/onchain.js`, dependency-free Node serverless function): holds the
-  CoinGecko key server-side, allowlists three Solana endpoint shapes (token lookup, trending
-  pools, pool OHLCV) with bounded query params, rejects everything else with `400`, and adds
+  CoinGecko key server-side, allowlists four Solana endpoint shapes (token lookup, trending
+  pools, pool OHLCV, name search pinned to Solana) with bounded query params, rejects everything else with `400`, and adds
   a short CDN cache. **The API key never reaches the browser, the repo, or any response.**
 - **Blockchain** (Solana): Phantom wallet connect (connect only — the app never requests a
   transaction or message signature) or paste-any-address, read via public Solana mainnet RPC;
@@ -87,7 +97,7 @@ CoinGecko onchain data is the core of the product — every number on screen com
 - The proxy reads `COINGECKO_API_KEY` and `COINGECKO_API_MODE` (`pro` default, or `demo`)
   from environment variables. Pro/Analyst keys go to `pro-api.coingecko.com` with
   `x-cg-pro-api-key`; Demo keys to `api.coingecko.com` with `x-cg-demo-api-key`.
-- The proxy only forwards the three allowlisted Solana endpoint shapes above, with a small
+- The proxy only forwards the four allowlisted Solana endpoint shapes above, with a small
   set of validated, bounded query params, and rejects everything else with `400`.
   Successful responses carry a short CDN cache (`s-maxage=30, stale-while-revalidate=60`);
   upstream error statuses (401/429/…) pass through.
@@ -114,8 +124,8 @@ The product is Solana-native, in two ways:
    program, `jsonParsed`) are read from public Solana mainnet RPC
    (`api.mainnet-beta.solana.com`, no key). The top 5 non-zero holdings are auto-scanned
    sequentially through the same CoinGecko-backed risk model (results cached per mint).
-   Limits: Token-2022 holdings are not included, holding amounts are token units (not USD
-   value), and the public RPC is rate-limited — the UI surfaces that error clearly instead
+   Limits: Token-2022 holdings are not included, allocation bars price the top 5 holdings
+   via CoinGecko (unpriced holdings show as such), and the public RPC is rate-limited — the UI surfaces that error clearly instead
    of failing silently.
 3. **Mint authority & holders**: every scan also reads the mint account itself via
    `getAccountInfo` (mint/freeze authority, decimals, supply) and attempts

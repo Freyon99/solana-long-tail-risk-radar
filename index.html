@@ -3,250 +3,598 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solana Long-Tail Risk Radar</title>
+<title>Solana Long-Tail Risk Radar — how much can you safely put in?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%276%27%20y1%3D%2742%27%20x2%3D%2742%27%20y2%3D%276%27%20gradientUnits%3D%27userSpaceOnUse%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%239945FF%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%2314F195%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2711%27%20fill%3D%27%23070b10%27%2F%3E%3Cpath%20d%3D%27M24%204.5%2040%2013.7v20.6L24%2043.5%208%2034.3V13.7Z%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272.6%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2711.5%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272%27%20opacity%3D%27.6%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%276%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M24%2024%20L34.5%2016%27%20stroke%3D%27%2314F195%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%273%27%20fill%3D%27%2314F195%27%2F%3E%3Ccircle%20cx%3D%2731%27%20cy%3D%2730%27%20r%3D%273%27%20fill%3D%27%238DC63F%27%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%276%27%20y1%3D%2742%27%20x2%3D%2742%27%20y2%3D%276%27%20gradientUnits%3D%27userSpaceOnUse%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%239945FF%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%2314F195%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2711%27%20fill%3D%27%23070b10%27%2F%3E%3Cpath%20d%3D%27M24%204.5%2040%2013.7v20.6L24%2043.5%208%2034.3V13.7Z%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272.6%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2711.5%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272%27%20opacity%3D%27.6%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%276%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M24%2024%20L34.5%2016%27%20stroke%3D%27%2314F195%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%273%27%20fill%3D%27%2314F195%27%2F%3E%3Ccircle%20cx%3D%2731%27%20cy%3D%2730%27%20r%3D%273%27%20fill%3D%27%238DC63F%27%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#070b10">
+<meta name="description" content="Paste a Solana token mint or search by name: transparent risk score, auditable red flags, authority checks and a sane maximum position size. Data by CoinGecko API.">
 <style>
-  :root{--bg:#0b0f14;--card:#121922;--card2:#0d141c;--line:#26374a;--txt:#eef4f9;--mut:#a7bccf;--acc:#14f195;--acc-dim:#0e3d29;--warn:#ffb020;--bad:#ff6b87;--ok:#14f195;--focus:#7dd3fc;--radius:14px;--sp:16px}
-  :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
-  button{min-height:44px} button:hover{filter:brightness(1.08)} button:disabled{opacity:.55;cursor:wait;filter:none}
-  button.danger{background:transparent;color:var(--bad);border:1px solid var(--line);font-weight:600}
-  input,select{min-height:44px} input::placeholder{color:#7e93a8}
-  h2{font-size:24px} h3{font-size:18px;margin:0 0 10px}
-  .eyebrow{color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
-  .credit{color:var(--mut);font-size:12px;margin-top:12px}
-  .badge{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mut)}
-  .badge.ok{color:#04240f;background:var(--ok);border-color:var(--ok)}
-  .badge.warn{color:#2a1a00;background:var(--warn);border-color:var(--warn)}
-  .badge.bad{color:#2b000a;background:var(--bad);border-color:var(--bad)}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  tbody tr:nth-child(even){background:rgba(255,255,255,.02)} tbody tr:hover{background:#16202c}
-  td.safer,th.safer{background:rgba(20,241,149,.08)}
-  .skel{border-radius:10px;background:linear-gradient(90deg,#16202c 25%,#1e2c3d 50%,#16202c 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;min-height:18px}
-  @keyframes shimmer{to{background-position:-200% 0}}
-  .banner{border:1px solid var(--bad);background:rgba(255,84,112,.08);border-radius:10px;padding:12px 14px;color:#ffd7de}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#e8eef4;color:#0b0f14;font-weight:700;padding:12px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .watch-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-  .delta-up{color:var(--bad);font-weight:700}.delta-down{color:var(--ok);font-weight:700}
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 60px}
-  h1{font-size:30px;margin:0 0 6px} h1 span{color:var(--acc)} .sub{color:var(--mut);margin:0 0 22px;max-width:720px;line-height:1.5}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .row{display:flex;gap:10px;flex-wrap:wrap} input,select{background:#0d141c;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px 14px;font-size:15px}
-  input[type=text]{flex:1;min-width:280px;font-family:ui-monospace,monospace}
-  button{background:var(--acc);color:#04240f;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
-  button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-  .stat{background:#0d141c;border:1px solid var(--line);border-radius:12px;padding:14px}
-  .stat .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-  .stat .v{font-size:20px;font-weight:700;margin-top:4px;word-break:break-all}
-  .score{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-  .dial{width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:8px solid var(--line);flex:none}
-  .dial .n{font-size:40px;font-weight:800;line-height:1} .dial .l{color:var(--mut);font-size:12px}
-  .bar{height:8px;background:#0d141c;border-radius:99px;overflow:hidden;margin:4px 0 10px}
-  .bar i{display:block;height:100%;background:var(--acc)}
-  .comp{display:grid;grid-template-columns:190px 1fr 90px;gap:10px;align-items:center;font-size:14px}
-  .comp .why{color:var(--mut);font-size:12px;grid-column:1/-1;margin:-6px 0 8px}
-  ul.flags{margin:0;padding-left:20px;line-height:1.7} .mut{color:var(--mut)} .err{color:var(--bad)}
-  label{font-size:13px;color:var(--mut);display:block;margin-bottom:5px}
-  .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-  .calc input{width:100%}
-  table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
-  th{color:var(--mut);font-weight:500} tr.pool{cursor:pointer} tr.pool:hover{background:#16202c}
-  footer{color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
-  a{color:var(--acc)} .hidden{display:none}
-  .hero{border-color:#2b4356;background:linear-gradient(180deg,#14202d,#121922)}
-  .hero h3{font-size:22px;line-height:1.25}
-  .dial{width:148px;height:148px;border-width:10px;background:#0d141c}
-  .dial .n{font-size:48px}
-  button.small{padding:7px 12px;font-size:13px;border-radius:8px}
-  .scrollx{overflow-x:auto} .scrollx table{min-width:640px}
-  .mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
-  .spark{margin-top:16px;background:#0d141c;border:1px solid var(--line);border-radius:12px;padding:14px}
-  .spark svg{width:100%;height:90px;display:block}
-  .spark .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin-top:8px}
-  .pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mut)}
-  @media (max-width:640px){
-    .wrap{padding:20px 12px 48px} h1{font-size:25px}
-    input[type=text]{min-width:0;width:100%;flex:1 1 100%}
-    .score{flex-direction:column;align-items:flex-start}
-    .comp{grid-template-columns:130px 1fr 64px}
-    .stat .v{font-size:17px}
-  }
+:root{
+  --bg:#070b10; --bg2:#0b1119; --card:rgba(18,26,38,.78); --card2:rgba(13,20,30,.9);
+  --line:rgba(120,160,200,.16); --line2:rgba(120,160,200,.28);
+  --txt:#eaf2f8; --mut:#93a9bc; --dim:#64798c;
+  --acc:#14f195; --acc2:#00c2ff; --vio:#9945ff; --cg:#8dc63f; --warn:#ffb020; --bad:#ff5470; --ok:#14f195;
+  --r:16px; --r2:12px; --shadow:0 18px 44px rgba(0,0,0,.45);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden}
+body{margin:0;font-family:var(--font);color:var(--txt);background:var(--bg);min-height:100vh;
+  background-image:
+    radial-gradient(900px 480px at 12% -8%,rgba(20,241,149,.13),transparent 60%),
+    radial-gradient(820px 520px at 92% -4%,rgba(153,69,255,.14),transparent 60%),
+    radial-gradient(700px 500px at 55% 110%,rgba(0,194,255,.08),transparent 60%),
+    linear-gradient(rgba(120,160,200,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,160,200,.045) 1px,transparent 1px);
+  background-size:auto,auto,auto,44px 44px,44px 44px;background-attachment:fixed}
+a{color:var(--acc)} .hidden{display:none!important} .mut{color:var(--mut)} .mono{font-family:var(--mono);font-size:12px;word-break:break-all}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font-family:var(--font);cursor:pointer}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:6px}
+
+/* ---------- app shell ---------- */
+.topbar{position:sticky;top:0;z-index:60;backdrop-filter:blur(14px);background:rgba(7,11,16,.82);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--txt);min-width:0}
+.logo svg{flex:none;filter:drop-shadow(0 0 10px rgba(20,241,149,.45))}
+.logo .name{font-weight:800;font-size:17px;letter-spacing:.2px;white-space:nowrap}
+.logo .name span{color:var(--acc)}
+.logo .tag{display:block;font-size:11px;color:var(--mut);font-weight:500;white-space:nowrap}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:99px;
+  padding:6px 12px;font-size:12px;color:var(--mut);background:rgba(13,20,30,.7);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(20,241,149,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(20,241,149,0)}100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}}
+.btn{background:linear-gradient(120deg,var(--vio),var(--acc) 72%);background-size:160% 100%;background-position:78% 0;color:#03240f;border:0;border-radius:11px;
+  padding:12px 20px;font-weight:800;font-size:15px;min-height:46px;transition:transform .15s,box-shadow .15s,opacity .15s;
+  box-shadow:0 8px 22px rgba(20,241,149,.22)}
+.btn:hover:not(:disabled){transform:translateY(-1px);background-position:18% 0;box-shadow:0 12px 28px rgba(153,69,255,.35)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:rgba(13,20,30,.75);color:var(--txt);border:1px solid var(--line2);box-shadow:none;font-weight:600}
+.btn.ghost:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.btn.small{padding:8px 13px;font-size:13px;min-height:40px;border-radius:9px}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid rgba(255,84,112,.4);box-shadow:none;font-weight:600}
+.btn.danger:hover:not(:disabled){background:rgba(255,84,112,.1)}
+#connectWallet{white-space:nowrap}
+
+/* ---------- ticker ---------- */
+.ticker{border-bottom:1px solid var(--line);background:rgba(9,14,21,.72);overflow:hidden;position:relative}
+.ticker-track{display:flex;gap:0;width:max-content;animation:tick 46s linear infinite;padding:7px 0}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+.tick{display:inline-flex;align-items:center;gap:8px;padding:2px 18px;border:0;background:none;color:var(--txt);
+  font-size:13px;border-right:1px solid var(--line);min-height:28px}
+.tick:hover{color:var(--acc)}
+.tick img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+.tick .sym{font-weight:700}.tick .pr{color:var(--mut);font-variant-numeric:tabular-nums}
+.up{color:var(--ok);font-weight:700}.down{color:var(--bad);font-weight:700}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 64px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.rail{display:flex;flex-direction:column;gap:18px;position:sticky;top:118px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
+  box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.card h2,.card h3{margin:0 0 6px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:800;margin:0 0 8px}
+.section-title{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;margin:0 0 4px}
+.section-title svg{color:var(--acc);flex:none}
+.section-sub{color:var(--mut);font-size:13px;margin:0 0 14px;line-height:1.55}
+.reveal{animation:rise .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- hero scan ---------- */
+.hero{position:relative;overflow:hidden;padding:26px}
+.hero::before{content:"";position:absolute;inset:-40% -10% auto;height:280px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(20,241,149,.16),transparent)}
+.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.12;margin:0 0 10px;letter-spacing:-.4px;position:relative}
+.hero h1 .grad{background:linear-gradient(92deg,var(--acc),var(--acc2) 55%,var(--vio));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--mut);font-size:15.5px;line-height:1.6;margin:0 0 20px;max-width:640px;position:relative}
+.searchwrap{position:relative;z-index:5}
+.searchrow{display:flex;gap:10px;position:relative}
+.searchbox{flex:1;display:flex;align-items:center;gap:10px;background:rgba(7,12,18,.85);
+  border:1px solid var(--line2);border-radius:13px;padding:0 8px 0 15px;min-height:54px;transition:border-color .15s,box-shadow .15s}
+.searchbox:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(20,241,149,.16)}
+.searchbox svg{color:var(--dim);flex:none}
+.searchbox input{flex:1;min-width:0;background:none;border:0;color:var(--txt);font-size:15.5px;padding:14px 0;font-family:var(--font)}
+.searchbox input:focus{outline:none}
+.searchbox input::placeholder{color:var(--dim)}
+#searchPreview{width:28px;height:28px;border-radius:50%;object-fit:cover;display:none}
+.dropdown{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#0c141f;border:1px solid var(--line2);
+  border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.6);overflow:hidden;max-height:380px;overflow-y:auto}
+.dd-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--line);color:var(--txt);padding:11px 14px;min-height:56px}
+.dd-item:last-child{border-bottom:0}
+.dd-item:hover,.dd-item.active{background:rgba(20,241,149,.08)}
+.avatar-img{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;flex:none}
+.dd-item img,.avatar-fallback{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;
+  background:linear-gradient(135deg,rgba(20,241,149,.35),rgba(153,69,255,.35));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.dd-item .nm{font-weight:700}.dd-item .pair{color:var(--mut);font-size:12.5px}
+.dd-item .liq{margin-left:auto;text-align:right;font-size:13px}
+.dd-item .liq small{display:block;color:var(--dim);font-size:11px}
+.dd-empty{padding:16px;color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center;position:relative}
+.chips .lbl{font-size:12.5px;color:var(--dim)}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(13,20,30,.8);
+  color:var(--txt);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;min-height:36px;transition:.15s}
+.chip:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
+.chip img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;position:relative}
+.hero-stats .hs{border:1px solid var(--line);border-radius:var(--r2);padding:13px 15px;background:rgba(9,15,23,.6)}
+.hero-stats .hs b{display:block;font-size:19px}
+.hero-stats .hs span{color:var(--mut);font-size:12px;line-height:1.45;display:block;margin-top:2px}
+.settings{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number],select{background:rgba(7,12,18,.85);border:1px solid var(--line2);color:var(--txt);
+  border-radius:11px;padding:12px 14px;font-size:15px;min-height:46px;font-family:var(--font)}
+input:focus,select:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px rgba(20,241,149,.14)}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:6px;font-weight:600}
+.banner{display:block;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.45);color:#ffb3c0;
+  border-radius:11px;padding:12px 15px;font-size:14px;line-height:1.5}
+.err{color:var(--bad)}
+.statusline{color:var(--mut);font-size:13px;margin:14px 0 0;min-height:18px}
+
+/* ---------- result dashboard ---------- */
+.tok-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tok-logo{width:64px;height:64px;border-radius:18px;object-fit:cover;flex:none;
+  background:linear-gradient(135deg,rgba(20,241,149,.35),rgba(153,69,255,.35));
+  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;
+  box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.tok-head h2{font-size:26px;margin:0;line-height:1.15}
+.tok-head .sym{color:var(--mut);font-weight:600}
+.mintrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
+.mintrow .mono{color:var(--dim)}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(13,20,30,.8);border:1px solid var(--line2);
+  color:var(--mut);border-radius:8px;padding:5px 10px;font-size:12px;min-height:32px}
+.iconbtn:hover{color:var(--acc);border-color:var(--acc)}
+.pricebox{margin-left:auto;text-align:right}
+.pricebox .price{font-size:32px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:800;vertical-align:middle}
+.badge.ok{background:rgba(20,241,149,.14);color:var(--ok);border:1px solid rgba(20,241,149,.4)}
+.badge.warn{background:rgba(255,176,32,.13);color:var(--warn);border:1px solid rgba(255,176,32,.4)}
+.badge.bad{background:rgba(255,84,112,.13);color:var(--bad);border:1px solid rgba(255,84,112,.42)}
+.badge.neutral{background:rgba(147,169,188,.13);color:var(--mut);border:1px solid var(--line2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:rgba(9,15,23,.72);border:1px solid var(--line);border-radius:var(--r2);padding:14px;transition:border-color .15s,transform .15s}
+.stat:hover{border-color:var(--line2);transform:translateY(-1px)}
+.stat .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.stat .v{font-size:20px;font-weight:800;margin-top:5px;word-break:break-all;font-variant-numeric:tabular-nums}
+.stat .sub{color:var(--mut);font-size:12px;margin-top:3px}
+.dash-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+.gauge-wrap{text-align:center}
+.gauge-wrap svg{max-width:260px;width:100%}
+.gauge-num{font-size:46px;font-weight:800;line-height:1;margin-top:-58px}
+.gauge-lbl{color:var(--dim);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;margin-top:4px}
+.verdict{font-size:20px;font-weight:800;margin:14px 0 6px;line-height:1.3}
+.radar-wrap{display:flex;justify-content:center}
+.radar-wrap svg{max-width:300px;width:100%}
+.comp{display:grid;grid-template-columns:170px 1fr 64px;gap:10px;align-items:center;font-size:14px;margin-top:10px}
+.comp .why{color:var(--mut);font-size:12.5px;grid-column:1/-1;margin:-4px 0 2px;line-height:1.5}
+.bar{height:8px;background:rgba(7,12,18,.9);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.25,1)}
+.chartbox{position:relative}
+.chartbox svg{width:100%;display:block}
+.chart-tip{position:absolute;pointer-events:none;background:#0c141f;border:1px solid var(--line2);border-radius:9px;
+  padding:7px 11px;font-size:12.5px;transform:translate(-50%,-115%);white-space:nowrap;display:none;z-index:3;
+  box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.chart-meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin-top:8px}
+.flow-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donut-wrap{position:relative;width:150px;height:150px;flex:none}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut-center b{font-size:21px}.donut-center span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.legend{display:flex;flex-direction:column;gap:9px;font-size:14px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:8px}
+.poolbar{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 110px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.poolbar:last-child{border-bottom:0}
+.poolbar .bar{height:12px}
+.flags{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.flags li{display:flex;gap:11px;border:1px solid var(--line);border-left:3px solid var(--warn);
+  background:rgba(9,15,23,.65);border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.55}
+.flags li.sev-high{border-left-color:var(--bad)}
+.flags li.sev-ok{border-left-color:var(--ok)}
+.flags .sev{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.sev-high .sev{color:var(--bad)}.sev-med .sev{color:var(--warn)}.sev-ok .sev{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--dim);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:rgba(20,241,149,.045)}
+tr.pool{cursor:pointer}
+td.safer,th.safer{background:rgba(20,241,149,.09)}
+.scrollx{overflow-x:auto}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.calc input[type=number]{width:100%}
+.calc input[type=range]{width:100%;accent-color:var(--acc);margin-top:9px;min-height:28px}
+.sizebar{margin-top:16px}
+.sizebar .track{height:16px;border-radius:99px;background:rgba(7,12,18,.9);border:1px solid var(--line);position:relative;overflow:hidden}
+.sizebar .fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.25,1)}
+.sizebar .cap{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--warn)}
+.sizebar .labels{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:7px;gap:10px;flex-wrap:wrap}
+.attrib{color:var(--dim);font-size:12px;margin-top:14px}
+.attrib a{color:var(--cg);font-weight:700;text-decoration:none}
+.attrib a:hover{text-decoration:underline}
+
+/* ---------- rail ---------- */
+.rail .card{padding:17px}
+.trend-item{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--line);color:var(--txt);padding:10px 4px;min-height:54px;transition:background .12s}
+.trend-item:last-child{border-bottom:0}
+.trend-item:hover{background:rgba(20,241,149,.05)}
+.trend-item img,.trend-item .avatar-fallback{width:32px;height:32px;font-size:13px}
+.trend-item .nm{font-weight:700;font-size:14px;line-height:1.25}
+.trend-item .sub{color:var(--dim);font-size:12px}
+.trend-item .right{margin-left:auto;text-align:right}
+.trend-item .pr{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.rank{color:var(--dim);font-weight:800;font-size:12px;width:18px;text-align:center;flex:none}
+.watch-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.watch-item:last-child{border-bottom:0}
+.delta-up{color:var(--bad);font-weight:700}.delta-down{color:var(--ok);font-weight:700}
+.legend-scale{display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--mut)}
+.legend-scale i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:8px}
+.alloc{margin-top:6px}
+.alloc-row{display:grid;grid-template-columns:minmax(90px,1fr) 1.6fr 86px;gap:11px;align-items:center;padding:7px 0;font-size:13.5px}
+.skel{border-radius:10px;min-height:18px;background:linear-gradient(100deg,rgba(120,160,200,.08) 40%,rgba(120,160,200,.2) 50%,rgba(120,160,200,.08) 60%);
+  background-size:200% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#0e1a14;color:var(--acc);
+  border:1px solid rgba(20,241,149,.5);border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;
+  box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.8,.25,1);z-index:90;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a1017}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--vio),var(--acc));border-radius:99px;border:2px solid #0a1017}
+html{scrollbar-color:#2b7a5c #0a1017}
+footer{color:var(--dim);font-size:13px;line-height:1.7;margin-top:8px;text-align:center}
+footer a{color:var(--cg);font-weight:700;text-decoration:none}
+
+@media (max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .rail{position:static}
+  .dash-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:16px 12px 48px}
+  .topbar-in{padding:9px 12px;gap:9px}
+  .logo .tag{display:none}
+  .pill{display:none}
+  #connectWallet{padding:10px 13px;font-size:13.5px}
+  .hero{padding:20px 16px}
+  .searchrow{flex-direction:column}
+  .searchrow .btn{width:100%}
+  .hero-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .hero-stats .hs{padding:10px}
+  .hero-stats .hs b{font-size:16px}
+  .card{padding:16px}
+  .pricebox{margin-left:0;text-align:left}
+  .comp{grid-template-columns:118px 1fr 56px}
+  .poolbar{grid-template-columns:minmax(90px,1fr) 1.2fr 84px}
+  .alloc-row{grid-template-columns:minmax(76px,1fr) 1.1fr 76px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+  .ticker-track{animation:none}
+}
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="./" aria-label="Solana Long-Tail Risk Radar home">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGrad" x1="6" y1="42" x2="42" y2="6" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#9945FF"/><stop offset="100%" stop-color="#14F195"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 3.5 41 13.2v21.6L24 44.5 7 34.8V13.2Z" fill="rgba(13,20,30,.9)" stroke="url(#logoGrad)" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="24" cy="24" r="12.5" stroke="url(#logoGrad)" stroke-width="1.8" opacity=".55"/>
+        <circle cx="24" cy="24" r="7" stroke="url(#logoGrad)" stroke-width="1.8" opacity=".8"/>
+        <path d="M24 24 L35.5 15.5" stroke="#14F195" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M24 24 L35.5 15.5 A14.5 14.5 0 0 0 29.5 11.8 Z" fill="rgba(20,241,149,.28)"/>
+        <circle cx="24" cy="24" r="2.7" fill="#14F195"/>
+        <circle cx="31.5" cy="30.5" r="2.6" fill="#8DC63F" stroke="#070b10" stroke-width="1.2"/>
+      </svg>
+      <span><span class="name">Risk <span>Radar</span></span>
+      <span class="tag">Solana long-tail risk terminal</span></span>
+    </a>
+    <div class="spacer"></div>
+    <span class="pill"><span class="dot" aria-hidden="true"></span> Live · CoinGecko Analyst data</span>
+    <button class="btn ghost small" id="connectWalletTop" type="button">Connect Phantom</button>
+  </div>
+  <div class="ticker" aria-label="Trending Solana pools ticker">
+    <div class="ticker-track" id="tickerTrack"><span class="tick"><span class="mut">Loading trending Solana pools…</span></span></div>
+  </div>
+</header>
+
 <div class="wrap">
-  <p class="eyebrow">Solana · CoinGecko onchain data · read-only wallet</p>
-  <h1>Solana Long-Tail <span>Risk Radar</span></h1>
-  <p class="sub">Most tools ask <em>“which token will pump?”</em> This one asks the question that keeps you alive:
-  <strong>“how much can I safely put into this token?”</strong> Paste any Solana mint address to get a transparent
-  risk score, auditable red flags, and a sane maximum position size — powered by CoinGecko onchain data.</p>
+<div class="layout">
+<div class="col">
 
-  <div class="card">
-    <label for="mint" style="font-size:14px;color:var(--txt);font-weight:700">Token mint address</label>
-    <div class="row">
-      <input type="text" id="mint" placeholder="Paste Solana token mint address (e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)" spellcheck="false">
-      <button id="scan">Scan risk</button>
-      <button class="ghost" id="settingsBtn">CoinGecko API key</button>
-    </div>
-    <div id="settings" class="hidden" style="margin-top:14px">
-      <div class="row">
-        <input type="text" id="cgKey" placeholder="CoinGecko API key (stored only in your browser)">
-        <select id="cgMode"><option value="demo">Demo key</option><option value="pro">Pro / Analyst key</option></select>
-        <button class="ghost" id="saveKey">Save</button>
+  <!-- HERO / SEARCH -->
+  <section class="card hero reveal">
+    <p class="eyebrow">Solana Long-Tail Risk Radar</p>
+    <h1>Not “which token will pump?”<br><span class="grad">How much can you safely put in?</span></h1>
+    <p class="lead">Search any Solana token by name or paste its mint. Get a transparent risk score,
+      auditable red flags, mint-authority checks and a sane maximum position size — before you ape.</p>
+    <div class="searchwrap">
+      <div class="searchrow">
+        <div class="searchbox">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+          <img id="searchPreview" alt="" referrerpolicy="no-referrer">
+          <input type="text" id="mint" placeholder="Search BONK, USDC, JUP… or paste a Solana mint address"
+                 spellcheck="false" autocomplete="off" aria-label="Search token by name or paste Solana mint address"
+                 aria-expanded="false" aria-controls="searchDropdown" role="combobox">
+        </div>
+        <button class="btn" id="scan" type="button">Scan risk</button>
       </div>
-      <p class="mut" style="font-size:13px">On the deployed site, requests go through a serverless proxy
-      (<code>/api/onchain</code>) that holds the CoinGecko key server-side — you don't need to paste anything.
-      This box is only for local use: a key saved here (browser localStorage only) is sent straight to
-      CoinGecko (<code>api.coingecko.com/api/v3/onchain</code> or <code>pro-api.coingecko.com</code>);
-      without one, the app falls back to GeckoTerminal's public API — CoinGecko's onchain DEX data source — so the demo always works.</p>
+      <div class="dropdown hidden" id="searchDropdown" role="listbox" aria-label="Token search results"></div>
     </div>
-    <p class="mut" style="margin:12px 0 0;font-size:13px">Try:
-      <a href="#" class="example" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC (stablecoin)</a> ·
-      <a href="#" class="example" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK (established memecoin)</a> ·
-      or click any trending pool below</p>
-    <p id="status" class="mut" style="margin:12px 0 0" role="status" aria-live="polite"></p>
-  </div>
+    <div class="chips" id="quickChips">
+      <span class="lbl">Quick scan:</span>
+      <button class="chip example" type="button" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC · stablecoin</button>
+      <button class="chip example" type="button" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK · memecoin</button>
+      <button class="chip example" type="button" data-mint="So11111111111111111111111111111111111111112">SOL · wrapped</button>
+      <button class="chip hidden" type="button" id="trendChip">🔥 Trending #1</button>
+      <button class="chip" type="button" id="settingsBtn" aria-expanded="false">API key settings</button>
+    </div>
+    <div id="settings" class="settings hidden">
+      <div class="row">
+        <input type="text" id="cgKey" placeholder="Your CoinGecko API key (stored only in your browser)" style="flex:1;min-width:240px" aria-label="CoinGecko API key">
+        <select id="cgMode" aria-label="CoinGecko key type"><option value="demo">Demo key</option><option value="pro">Pro / Analyst key</option></select>
+        <button class="btn ghost" id="saveKey" type="button">Save</button>
+      </div>
+      <p class="mut" style="font-size:13px;line-height:1.55">The deployed site already queries CoinGecko through a server-side proxy — no key needed.
+        Paste your own key only when running this file standalone; it stays in your browser and is sent only to CoinGecko.
+        With no key at all, the app falls back to GeckoTerminal's public API (CoinGecko's onchain DEX data source).</p>
+    </div>
+    <p class="statusline" id="status" role="status" aria-live="polite"></p>
+    <div class="hero-stats" aria-hidden="true">
+      <div class="hs"><b>5-factor</b><span>transparent risk model, every input shown</span></div>
+      <div class="hs"><b>Onchain</b><span>authority + holder checks via Solana RPC</span></div>
+      <div class="hs"><b>≤1% cap</b><span>position size hard-capped by pool liquidity</span></div>
+    </div>
+  </section>
 
-  <div class="card" id="walletCard">
-    <h3 style="margin-top:0">Your wallet — portfolio risk <span class="pill">read-only · no signing, ever</span></h3>
-    <p class="mut" style="margin-top:0;font-size:14px;line-height:1.55">Connect Phantom or paste any Solana wallet address. We read your SOL balance and
-    SPL token holdings straight from Solana mainnet RPC, then risk-scan your top holdings with the same
-    transparent model. This app <strong>never</strong> asks you to sign a transaction or a message.</p>
-    <div class="row">
-      <button id="connectWallet">Connect Phantom</button>
-      <input type="text" id="walletAddr" placeholder="…or paste a Solana wallet address (read-only)" spellcheck="false">
-      <button class="ghost" id="analyzeWallet">Analyze wallet</button>
-    </div>
-    <p id="walletStatus" class="mut" style="margin:12px 0 0;font-size:13px" role="status" aria-live="polite"></p>
-    <div id="walletResult" class="hidden" style="margin-top:14px">
-      <div class="grid" id="walletStats"></div>
-      <div class="scrollx" style="margin-top:14px"><table>
-        <thead><tr><th>Holding (mint)</th><th class="num">Amount (tokens)</th><th class="num">Risk /100</th><th>Verdict</th><th></th></tr></thead>
-        <tbody id="holdings"></tbody></table></div>
-      <p class="mut" style="font-size:12px">Top 5 non-zero SPL holdings by amount, auto-scanned sequentially.
-      Token-2022 holdings are not included. Amounts are token units, not USD value.</p>
-    </div>
-  </div>
-
+  <!-- RESULT -->
   <div id="result" class="hidden">
-    <div class="card">
-      <h2 id="tokName" style="margin:0 0 4px"></h2>
-      <p class="mut" id="tokMeta" style="margin:0 0 16px;font-family:ui-monospace,monospace;font-size:13px;word-break:break-all"></p>
-      <div class="grid" id="stats"></div>
-      <p class="credit">Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a> · Solana onchain network</p>
-    </div>
-
-    <div class="card hero">
-      <div class="score">
-        <div class="dial" id="dial"><div class="n" id="scoreN">–</div><div class="l">RISK / 100</div></div>
-        <div style="flex:1;min-width:260px">
-          <h3 style="margin:0 0 4px" id="verdict"></h3>
-          <p class="mut" style="margin:0 0 14px" id="verdictWhy"></p>
-          <div id="components"></div>
-          <div class="row" style="margin-top:14px">
-            <button class="ghost small" id="copyVerdict">Copy verdict</button>
-            <span class="mut" id="copyStatus" style="font-size:13px;align-self:center"></span>
+    <section class="card reveal" id="tokCard">
+      <div class="tok-head">
+        <div class="tok-logo" id="tokLogo" aria-hidden="true">?</div>
+        <div style="min-width:0">
+          <h2><span id="tokName">—</span> <span class="sym" id="tokSym"></span></h2>
+          <div class="mintrow">
+            <span class="mono" id="tokMint"></span>
+            <button class="iconbtn" id="copyMint" type="button">Copy mint</button>
+            <span class="badge neutral hidden" id="cgBadge"></span>
           </div>
         </div>
-      </div>
-      <div class="spark hidden" id="sparkBox">
-        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <strong style="font-size:14px">Price history — top pool, daily closes (USD)</strong>
-          <span class="mut" id="sparkChange" style="font-size:13px"></span>
+        <div class="pricebox">
+          <div class="price" id="tokPrice">—</div>
+          <span class="badge neutral" id="tokChange">24h —</span>
         </div>
-        <svg id="sparkSvg" viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Price history sparkline"></svg>
-        <div class="meta" id="sparkMeta"></div>
       </div>
-    </div>
+      <div class="grid" id="stats" style="margin-top:18px"></div>
+      <p class="attrib">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Solana onchain DEX data</p>
+    </section>
 
-    <div class="card">
-      <h3 style="margin-top:0">🚩 Red flags (auditable)</h3>
-      <ul class="flags" id="flags"></ul>
-    </div>
+    <section class="card reveal" style="margin-top:18px">
+      <div class="dash-grid">
+        <div class="gauge-wrap">
+          <p class="eyebrow" style="margin-bottom:2px">Risk score</p>
+          <svg id="gaugeSvg" viewBox="0 0 260 160" role="img" aria-label="Risk score gauge"></svg>
+          <div class="gauge-num" id="scoreN">–</div>
+          <div class="gauge-lbl">risk / 100 · lower is safer</div>
+          <p class="verdict" id="verdict"></p>
+          <div class="row" style="justify-content:center;margin-top:10px">
+            <button class="btn ghost small" id="copyVerdict" type="button">Copy verdict</button>
+            <span class="mut" id="copyStatus" style="font-size:13px"></span>
+          </div>
+        </div>
+        <div>
+          <div class="radar-wrap"><svg id="radarSvg" viewBox="-34 0 388 272" role="img" aria-label="Risk component radar chart"></svg></div>
+          <div id="components"></div>
+          <p class="mut" style="font-size:13px;line-height:1.55;margin:14px 0 0" id="verdictWhy"></p>
+        </div>
+      </div>
+    </section>
 
-    <div class="card" id="authorityCard">
-      <h3 style="margin-top:0">Mint authority &amp; holder concentration <span class="pill">Solana RPC · read-only</span></h3>
-      <p class="mut" style="font-size:13px;margin-top:-4px;line-height:1.55">Checked directly on Solana mainnet, separately from the score above —
-      the 0–100 model is unchanged; these are auditable facts next to it. A live mint authority can print new supply;
-      a live freeze authority can freeze holder accounts. Renounced (null) is safer.</p>
-      <div class="grid" id="authorityStats"><div class="skel" style="min-height:64px"></div></div>
+    <section class="card reveal hidden" id="sparkBox" style="margin-top:18px">
+      <div class="row" style="justify-content:space-between">
+        <h3 class="section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8 3 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Price history <span class="mut" style="font-weight:500;font-size:13px">(top pool, daily closes, USD)</span>
+        </h3>
+        <span class="badge neutral" id="sparkChange">—</span>
+      </div>
+      <div class="chartbox" id="chartBox">
+        <svg id="sparkSvg" viewBox="0 0 720 210" preserveAspectRatio="none" role="img" aria-label="Price history area chart" style="height:210px"></svg>
+        <div class="chart-tip" id="chartTip"></div>
+      </div>
+      <div class="chart-meta" id="sparkMeta"></div>
+    </section>
+
+    <section class="card reveal" style="margin-top:18px">
+      <div class="dash-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <div>
+          <h3 class="section-title">Buy / sell flow · 24h</h3>
+          <p class="section-sub">Transactions on the top pool. Sell-heavy flow while price rips is distribution, not accumulation.</p>
+          <div class="flow-flex">
+            <div class="donut-wrap">
+              <svg id="donutSvg" viewBox="0 0 150 150" role="img" aria-label="Buy versus sell transactions donut"></svg>
+              <div class="donut-center"><b id="donutPct">—</b><span>buys</span></div>
+            </div>
+            <div class="legend" id="flowLegend"></div>
+          </div>
+        </div>
+        <div>
+          <h3 class="section-title">Liquidity by pool</h3>
+          <p class="section-sub">Where the exit actually is. One thin pool carrying the price is a trap.</p>
+          <div id="poolBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card reveal" style="margin-top:18px">
+      <h3 class="section-title">🚩 Red flags <span class="mut" style="font-weight:500;font-size:13px">(auditable — every flag cites its number)</span></h3>
+      <ul class="flags" id="flags" style="margin-top:12px"></ul>
+    </section>
+
+    <section class="card reveal" id="authorityCard" style="margin-top:18px">
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Mint authority &amp; holders <span class="mut" style="font-weight:500;font-size:13px">(Solana RPC, shown outside the score)</span>
+      </h3>
+      <div class="grid" id="authorityStats" style="margin-top:12px"><div class="skel" style="min-height:74px"></div></div>
       <ul class="flags" id="authorityFlags" style="margin-top:12px"></ul>
-      <p class="mut" style="font-size:12px" id="authorityNote"></p>
-    </div>
+      <p class="mut" style="font-size:12.5px;line-height:1.55" id="authorityNote"></p>
+    </section>
 
-    <div class="card">
-      <h3 style="margin-top:0">Position sizing — how much is sane?</h3>
+    <section class="card reveal" style="margin-top:18px">
+      <h3 class="section-title">Position sizing — how much is sane?</h3>
+      <p class="section-sub">Risk-budget sizing with a hard liquidity cap: never more than 1% of total pool reserve,
+        tightened further as the risk score rises. Drag the sliders, watch the cap bite.</p>
       <div class="calc">
-        <div><label for="capital">Your capital (USD)</label><input type="number" id="capital" value="1000" min="0"></div>
-        <div><label for="riskPct">Risk per trade (% of capital)</label><input type="number" id="riskPct" value="2" min="0" step="0.1"></div>
-        <div><label for="stopPct">Stop-loss distance (%)</label><input type="number" id="stopPct" value="25" min="1" max="100"></div>
+        <div><label for="capital">Your capital (USD)</label>
+          <input type="number" id="capital" value="1000" min="0">
+          <input type="range" id="capitalRange" min="100" max="50000" step="100" value="1000" aria-label="Capital slider"></div>
+        <div><label for="riskPct">Risk per trade (% of capital)</label>
+          <input type="number" id="riskPct" value="2" min="0" step="0.1">
+          <input type="range" id="riskRange" min="0.1" max="10" step="0.1" value="2" aria-label="Risk per trade slider"></div>
+        <div><label for="stopPct">Stop-loss distance (%)</label>
+          <input type="number" id="stopPct" value="25" min="1" max="100">
+          <input type="range" id="stopRange" min="2" max="90" step="1" value="25" aria-label="Stop-loss distance slider"></div>
       </div>
+      <div class="sizebar" id="sizeBar"></div>
       <div class="grid" style="margin-top:16px" id="sizing"></div>
-      <p class="mut" style="font-size:13px" id="sizingNote"></p>
-    </div>
+      <p class="mut" style="font-size:13px;line-height:1.55" id="sizingNote"></p>
+    </section>
 
-    <div class="card">
-      <h3 style="margin-top:0">Top pools breakdown</h3>
-      <p class="mut" style="font-size:13px;margin-top:-6px">Where this token actually trades on Solana — liquidity concentration across DEXes is part of the risk picture.</p>
+    <section class="card reveal" style="margin-top:18px">
+      <h3 class="section-title">Top pools breakdown</h3>
       <div class="scrollx"><table>
-        <thead><tr><th>Pool</th><th>DEX</th><th class="num">Liquidity (USD)</th><th class="num">Volume 24h (USD)</th><th class="num">Pool age</th><th class="num">Δ 24h</th></tr></thead>
-        <tbody id="topPools"><tr><td colspan="6" class="mut">—</td></tr></tbody></table></div>
-    </div>
-  </div>
+        <thead><tr><th>Pool</th><th>DEX</th><th class="num">Liquidity (USD)</th><th class="num">Volume 24h (USD)</th><th class="num">Age</th><th class="num">Δ 24h</th></tr></thead>
+        <tbody id="topPools"><tr><td colspan="6" class="mut">—</td></tr></tbody>
+      </table></div>
+      <p class="attrib">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></p>
+    </section>
+  </div><!-- /result -->
 
-  <div class="card">
-    <h3 style="margin-top:0">Trending Solana pools <span class="mut" style="font-weight:400;font-size:13px">(click a row to scan its base token)</span></h3>
-    <div style="overflow-x:auto"><table><thead><tr><th>Pool</th><th class="num">Price (USD)</th><th class="num">Liquidity (USD)</th><th class="num">Volume 24h (USD)</th><th class="num">Δ 24h</th></tr></thead>
-    <tbody id="trending"><tr><td colspan="5"><div class="skel" aria-label="Loading trending pools"></div></td></tr></tbody></table></div>
-    <p class="credit">Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a></p>
-  </div>
-
-  <div class="card" id="compareCard">
-    <h3 style="margin-top:0">Compare two tokens</h3>
-    <p class="mut" style="font-size:14px;line-height:1.55">Scan a second mint and see both side by side at the same sizing inputs.
-    The safer token (lower risk score) is highlighted.</p>
-    <label for="mintB" style="font-size:14px;color:var(--txt);font-weight:700">Second token mint address</label>
+  <!-- WALLET / PORTFOLIO -->
+  <section class="card reveal" id="walletCard">
+    <p class="eyebrow">Blockchain layer · read-only</p>
+    <h3 class="section-title" style="font-size:19px">Wallet portfolio risk</h3>
+    <p class="section-sub">Connect Phantom or paste any Solana wallet. We read SOL + SPL holdings straight from
+      Solana mainnet RPC and risk-scan what you actually hold. <strong>Connect only — this app never requests a signature.</strong></p>
     <div class="row">
-      <input type="text" id="mintB" placeholder="Paste second Solana mint (e.g. BONK DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)" spellcheck="false">
-      <button id="compareBtn">Compare</button>
+      <button class="btn" id="connectWallet" type="button">Connect Phantom</button>
+      <input type="text" id="walletAddr" placeholder="…or paste a Solana wallet address (read-only)" spellcheck="false"
+             style="flex:1;min-width:250px" aria-label="Solana wallet address">
+      <button class="btn ghost" id="analyzeWallet" type="button">Analyze wallet</button>
     </div>
-    <p id="compareStatus" class="mut" style="margin:12px 0 0;font-size:13px" role="status" aria-live="polite"></p>
-    <div id="compareResult" class="scrollx" style="margin-top:14px"></div>
-    <p class="credit">Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a></p>
-  </div>
+    <p class="statusline" id="walletStatus" role="status" aria-live="polite"></p>
+    <div id="walletResult" class="hidden" style="margin-top:14px">
+      <div class="grid" id="walletStats"></div>
+      <h4 style="margin:18px 0 4px">Allocation by USD value <span class="mut" style="font-weight:500;font-size:12.5px">(top holdings, priced via CoinGecko)</span></h4>
+      <div class="alloc" id="allocBars"></div>
+      <div class="scrollx" style="margin-top:10px"><table>
+        <thead><tr><th>Token</th><th class="num">Amount</th><th class="num">Value (USD)</th><th class="num">Risk /100</th><th>Verdict</th><th></th></tr></thead>
+        <tbody id="holdings"></tbody>
+      </table></div>
+      <p class="attrib">Holdings via Solana mainnet RPC · prices &amp; risk data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></p>
+    </div>
+  </section>
 
-  <div class="card" id="watchCard">
-    <h3 style="margin-top:0">Watchlist &amp; scan history</h3>
-    <p class="mut" style="font-size:14px;line-height:1.55">Every token you scan is remembered in this browser (no account).
-    Rescan to see how its risk score moved since last time.</p>
+  <!-- COMPARE -->
+  <section class="card reveal" id="compareCard">
+    <p class="eyebrow">Head to head</p>
+    <h3 class="section-title" style="font-size:19px">Compare two tokens</h3>
+    <p class="section-sub">Scan a token above, then paste a second mint. Same sizing inputs, safer column highlighted.</p>
+    <div class="row">
+      <input type="text" id="mintB" placeholder="Second Solana mint (e.g. BONK DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)"
+             spellcheck="false" style="flex:1;min-width:260px" aria-label="Second token mint to compare">
+      <button class="btn" id="compareBtn" type="button">Compare</button>
+    </div>
+    <p class="statusline" id="compareStatus" role="status" aria-live="polite"></p>
+    <div id="compareResult" class="scrollx" style="margin-top:8px"></div>
+  </section>
+
+</div><!-- /col -->
+
+<!-- RIGHT RAIL -->
+<aside class="rail">
+  <section class="card reveal">
+    <h3 class="section-title">🔥 Trending Solana pools</h3>
+    <p class="section-sub" style="margin-bottom:6px">Click any pool to scan its base token.</p>
+    <div id="trendingRail"><div class="skel" style="min-height:54px;margin:8px 0"></div><div class="skel" style="min-height:54px;margin:8px 0"></div><div class="skel" style="min-height:54px;margin:8px 0"></div></div>
+    <p class="attrib">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></p>
+  </section>
+
+  <section class="card reveal" id="watchCard">
+    <h3 class="section-title">👁 Watchlist</h3>
+    <p class="section-sub" style="margin-bottom:6px">Scanned tokens, remembered in this browser with score deltas.</p>
     <div id="watchlist"></div>
-  </div>
+  </section>
 
-  <footer>
-    Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a>
-    (onchain DEX data via CoinGecko API / GeckoTerminal). Solana network data only.
-    Wallet analysis is read-only via Solana mainnet RPC — this app never requests signatures.
-    Risk scores are a transparent heuristic, not financial advice — always verify the mint address before trading.
-  </footer>
-</div>
+  <section class="card reveal">
+    <h3 class="section-title">How to read the score</h3>
+    <div class="legend-scale" style="margin-top:10px">
+      <span><i style="background:var(--ok)"></i><strong style="color:var(--txt)">0–34 · Relatively sane</strong> — still verify the mint</span>
+      <span><i style="background:var(--warn)"></i><strong style="color:var(--txt)">35–64 · Small only</strong> — hard stop, size down</span>
+      <span><i style="background:var(--bad)"></i><strong style="color:var(--txt)">65–100 · Danger zone</strong> — size like it can go to zero</span>
+    </div>
+    <p class="mut" style="font-size:13px;line-height:1.6;margin:14px 0 0">
+      Five weighted factors: liquidity depth 30%, volume churn 20%, pool age 20%, volatility 15%, FDV stretch 15%.
+      Authority &amp; holder facts are shown beside the score, never folded in silently.</p>
+  </section>
+</aside>
+</div><!-- /layout -->
+
+<footer>
+  Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>
+  (onchain DEX data via CoinGecko API / GeckoTerminal) · wallet &amp; authority reads via Solana mainnet RPC.<br>
+  Risk scores are a transparent heuristic, not financial advice. Always verify the mint address before trading.
+</footer>
+</div><!-- /wrap -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
 const $ = id => document.getElementById(id);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt$ = n => n==null||!isFinite(n) ? '—' :
   '$' + (Math.abs(n)>=1e9 ? (n/1e9).toFixed(2)+'B' : Math.abs(n)>=1e6 ? (n/1e6).toFixed(2)+'M' : Math.abs(n)>=1e3 ? (n/1e3).toFixed(1)+'K' :
          Math.abs(n)>=1 ? n.toFixed(2) : n.toPrecision(3));
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 // Token/pool names are attacker-controlled on Solana — never inject them raw.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Only https image URLs from the API, attribute-escaped; broken images hide themselves.
+const safeImg = (url, cls, alt) => (typeof url==='string' && url.startsWith('https://'))
+  ? `<img class="${cls}" src="${esc(url)}" alt="${esc(alt||'')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : '';
+const avatar = (url, name, cls='avatar-img') => safeImg(url, cls, name) ||
+  `<span class="avatar-fallback ${cls}" aria-hidden="true">${esc((name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+const scoreColor = s => s<35 ? 'var(--ok)' : s<65 ? 'var(--warn)' : 'var(--bad)';
+const scoreBadge = s => s<35 ? 'ok' : s<65 ? 'warn' : 'bad';
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+function countUp(el, target, suffix=''){
+  if (REDUCED || target==null){ el.textContent = (target??'–') + suffix; return; }
+  const t0=performance.now(), dur=750;
+  const step=t=>{ const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent = Math.round(target*e) + suffix;
+    if (p<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 
 // --- Data layer ---
 // 1) Deployed site: same-origin serverless proxy (/api/onchain) holding the
 //    CoinGecko key server-side — the key never reaches the browser.
-// 2) Fallback (proxy returns 501 no_key, is unreachable, or this is a static
-//    host with no proxy): browser-stored key straight to CoinGecko, or
-//    GeckoTerminal's public API when no key is set.
+// 2) Fallback (proxy 501 / unreachable / static host): browser-stored key
+//    straight to CoinGecko, or GeckoTerminal public API with no key.
 function cgConfig(){
   const key = localStorage.getItem('cgKey') || '';
   const mode = localStorage.getItem('cgMode') || 'demo';
@@ -272,13 +620,9 @@ async function api(path){
     const r = await fetch('/api/onchain?path=' + encodeURIComponent(path), { headers:{'Accept':'application/json'} });
     const isJson = (r.headers.get('content-type') || '').includes('json');
     if (r.ok && isJson) return { json: await r.json(), source:'CoinGecko API (server proxy)' };
-    // 501 = proxy has no server key; non-JSON = static host without a proxy.
-    // Both fall through to the direct path below.
-    if (r.status !== 501 && isJson)
-      throw new Error(apiError(r.status));
+    if (r.status !== 501 && isJson) throw new Error(apiError(r.status));
   }catch(e){
-    if (e.message && e.message.startsWith('API ')) throw e;
-    // Network failure (e.g. opened as a local file) — fall through.
+    if (e.message && (e.message.startsWith('CoinGecko') || e.message.startsWith('Token not found'))) throw e;
   }
   return apiDirect(path);
 }
@@ -292,51 +636,48 @@ function riskModel(t, pool){
   const chg24 = num(pool?.price_change_percentage?.h24), chg1 = num(pool?.price_change_percentage?.h1);
   const tx = pool?.transactions?.h24;
   const comps = [];
-  // Liquidity depth: $1M+ deep = 0 risk, under $10K = max risk (log scale)
-  comps.push({ name:'Liquidity depth', weight:.30,
+  comps.push({ name:'Liquidity depth', short:'Liquidity', weight:.30,
     score: liq==null ? 80 : 100*(1-clamp01((Math.log10(Math.max(liq,1))-4)/2)),
     why: `Total reserve ${fmt$(liq)} across pools. Thin liquidity = you become the exit liquidity.` });
-  // Volume / liquidity: churn far above liquidity signals wash/manipulation or a blow-off
   const vl = (liq && vol!=null) ? vol/liq : null;
-  comps.push({ name:'Volume / liquidity churn', weight:.20,
+  comps.push({ name:'Volume / liquidity churn', short:'Churn', weight:.20,
     score: vl==null ? 60 : 100*clamp01((vl-0.5)/4.5),
     why: vl==null ? 'Volume or liquidity unavailable.' : `24h volume is ${vl.toFixed(2)}× total liquidity.` });
-  // Pool age: brand-new pools are where rugs live
-  comps.push({ name:'Pool age', weight:.20,
+  comps.push({ name:'Pool age', short:'Pool age', weight:.20,
     score: ageDays==null ? 70 : 100*(1-clamp01(Math.log10(ageDays+1)/Math.log10(91))),
     why: ageDays==null ? 'Top pool creation time unavailable.' : `Top pool is ${ageDays<1 ? (ageDays*24).toFixed(1)+' hours' : ageDays.toFixed(1)+' days'} old.` });
-  // Volatility: recent absolute moves
   const volScore = Math.max(Math.abs(chg24||0)/60, Math.abs(chg1||0)/25);
-  comps.push({ name:'Volatility', weight:.15, score: 100*clamp01(volScore),
+  comps.push({ name:'Volatility', short:'Volatility', weight:.15, score: 100*clamp01(volScore),
     why: `Price moved ${chg1==null?'—':chg1.toFixed(1)+'%'} in 1h, ${chg24==null?'—':chg24.toFixed(1)+'%'} in 24h.` });
-  // Valuation stretch: FDV far above real liquidity = paper valuation
   const stretch = (liq && fdv) ? fdv/liq : null;
-  comps.push({ name:'FDV vs liquidity stretch', weight:.15,
+  comps.push({ name:'FDV vs liquidity stretch', short:'FDV stretch', weight:.15,
     score: stretch==null ? 60 : 100*clamp01((Math.log10(Math.max(stretch,1))-1)/2.5),
     why: stretch==null ? 'FDV or liquidity unavailable.' : `FDV ${fmt$(fdv)} is ${stretch.toFixed(0)}× the actual liquidity backing it.` });
 
   const score = Math.round(comps.reduce((s,c)=>s+c.score*c.weight,0));
-  const flags = [];
-  if (liq!=null && liq<50000) flags.push(`Very thin liquidity (${fmt$(liq)}): a modest sell can crash the price.`);
-  if (ageDays!=null && ageDays<3) flags.push(`Top pool under 3 days old — peak rug-pull window.`);
-  if (vl!=null && vl>3) flags.push(`24h volume is ${vl.toFixed(1)}× liquidity — possible wash trading or blow-off top.`);
-  if (stretch!=null && stretch>500) flags.push(`FDV is ${stretch.toFixed(0)}× liquidity — valuation is mostly paper.`);
-  if (chg24!=null && chg24>100) flags.push(`Up ${chg24.toFixed(0)}% in 24h — chasing here means buying someone else's exit.`);
-  if (tx && tx.sells>0 && tx.buys/tx.sells<0.4) flags.push(`Sell-heavy flow: ${tx.buys} buys vs ${tx.sells} sells in 24h.`);
-  if (!mcap) flags.push('No CoinGecko market cap — token is not tracked/listed on CoinGecko yet.');
-  if (!flags.length) flags.push('No major red flags from onchain data. Still verify the mint and contract authorities.');
-  return { score, comps, flags, liq, vol, fdv, mcap, ageDays };
+  const flags = []; // {sev:'high'|'med'|'ok', text}
+  if (liq!=null && liq<50000) flags.push({sev:'high', text:`Very thin liquidity (${fmt$(liq)}): a modest sell can crash the price.`});
+  if (ageDays!=null && ageDays<3) flags.push({sev:'high', text:`Top pool under 3 days old — peak rug-pull window.`});
+  if (vl!=null && vl>3) flags.push({sev:'med', text:`24h volume is ${vl.toFixed(1)}× liquidity — possible wash trading or blow-off top.`});
+  if (stretch!=null && stretch>500) flags.push({sev:'med', text:`FDV is ${stretch.toFixed(0)}× liquidity — valuation is mostly paper.`});
+  if (chg24!=null && chg24>100) flags.push({sev:'med', text:`Up ${chg24.toFixed(0)}% in 24h — chasing here means buying someone else's exit.`});
+  if (tx && tx.sells>0 && tx.buys/tx.sells<0.4) flags.push({sev:'med', text:`Sell-heavy flow: ${tx.buys} buys vs ${tx.sells} sells in 24h.`});
+  if (!mcap) flags.push({sev:'med', text:'No CoinGecko market cap — token is not tracked/listed on CoinGecko yet.'});
+  if (!flags.length) flags.push({sev:'ok', text:'No major red flags from onchain data. Still verify the mint and contract authorities.'});
+  return { score, comps, flags, liq, vol, fdv, mcap, ageDays, chg24, chg1, tx };
 }
 
 let current = null;
-const scanCache = new Map(); // mint -> {t, poolObjs, r, source}
+const scanCache = new Map();
 async function fetchToken(mint){
   if (scanCache.has(mint)) return scanCache.get(mint);
   const { json, source } = await api(`/networks/solana/tokens/${mint}?include=top_pools`);
   const t = json.data.attributes;
-  const poolObjs = (json.included||[]).filter(i=>i.type==='pool');
+  const poolObjs = (json.included||[]).filter(i=>i.type==='pool')
+    .sort((x,y)=>(num(y.attributes.reserve_in_usd)||0)-(num(x.attributes.reserve_in_usd)||0));
   const r = riskModel(t, poolObjs[0]?.attributes || null);
   r.mint=mint; r.name=t.name||'Unknown token'; r.symbol=t.symbol||'?'; r.price=num(t.price_usd);
+  r.image=t.image_url||null; r.cgId=t.coingecko_coin_id||null;
   r.verdict = r.score<35 ? 'Relatively sane for a long-tail token' : r.score<65 ? 'Tradeable only small, with a hard stop' : 'Danger zone — size like it can go to zero';
   const out={t,poolObjs,r,source}; scanCache.set(mint,out); return out;
 }
@@ -346,10 +687,8 @@ function maxSane(r, si){
   const liqCap = r.liq ? r.liq*0.01*(1-r.score/200) : Infinity;
   return Math.min(riskSize, liqCap, si.cap);
 }
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
 function scoreDelta(prev, next){ return (prev==null||next==null) ? null : next-prev; }
 function concentration(amounts, supply){
-  // amounts/supply: raw integer strings (smallest units). BigInt math, returns % shares.
   try{
     const sup=BigInt(supply); if (sup<=0n) return null;
     const vals=amounts.map(a=>BigInt(a)).sort((a,b)=>a>b?-1:a<b?1:0);
@@ -358,129 +697,295 @@ function concentration(amounts, supply){
     return { top1Pct:pct(vals[0]), top10Pct:pct(vals.slice(0,10).reduce((s,v)=>s+v,0n)), count:vals.length };
   }catch(e){ return null; }
 }
+
+// --- Gauge (SVG arc, animated sweep) ---
+function renderGauge(score){
+  const cx=130, cy=128, R=104, sw=17;
+  const polar=(deg,r)=>{ const a=(deg-180)*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
+  const arc=(from,to,color,opacity=1)=>{
+    const [x0,y0]=polar(from,R), [x1,y1]=polar(to,R);
+    const large=(to-from)>180?1:0;
+    return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"
+      fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" opacity="${opacity}"/>`;
+  };
+  // background zones: 0-34 green, 35-64 amber, 65-100 red (of 180deg sweep)
+  const z=(a,b)=>[a*1.8,b*1.8];
+  let bg = arc(...z(0,34),'rgba(20,241,149,.22)') + arc(...z(35,64),'rgba(255,176,32,.22)') + arc(...z(65,100),'rgba(255,84,112,.22)');
+  const col = score<35?'#14f195':score<65?'#ffb020':'#ff5470';
+  const target = Math.max(0.6, score*1.8);
+  const [nx,ny]=polar(target,R);
+  $('gaugeSvg').innerHTML =
+    `<defs><filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+       <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+     </filter>
+     <linearGradient id="gaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+       <stop offset="0%" stop-color="#9945FF"/><stop offset="55%" stop-color="#8DC63F"/>
+       <stop offset="100%" stop-color="${col}"/></linearGradient></defs>` + bg +
+    `<g filter="url(#glow)">${arc(0,target,'url(#gaugeGrad)')}</g>` +
+    `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="8" fill="${col}" stroke="#070b10" stroke-width="3"/>` +
+    `<text x="8" y="156" fill="#64798c" font-size="11" font-weight="700">0 SAFE</text>` +
+    `<text x="252" y="156" fill="#64798c" font-size="11" font-weight="700" text-anchor="end">100 RUG</text>`;
+  const numEl=$('scoreN'); numEl.style.color=col; countUp(numEl, score);
+}
+
+// --- Radar pentagon of the 5 components ---
+function renderRadar(comps){
+  const cx=160, cy=132, R=88;
+  const pt=(i,frac)=>{ const a=(-90+i*72)*Math.PI/180;
+    return [cx+R*frac*Math.cos(a), cy+R*frac*Math.sin(a)]; };
+  const ring=f=>comps.map((_,i)=>pt(i,f).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const data=comps.map((c,i)=>pt(i,Math.max(.04,c.score/100)).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const axes=comps.map((c,i)=>{ const [x,y]=pt(i,1); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(120,160,200,.22)"/>`; }).join('');
+  const labels=comps.map((c,i)=>{ const [x,y]=pt(i,1.22);
+    const anchor = x<cx-14?'end':x>cx+14?'start':'middle';
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="#93a9bc" font-size="11.5" font-weight="700" text-anchor="${anchor}">${esc(c.short)}</text>
+            <text x="${x.toFixed(1)}" y="${(y+14).toFixed(1)}" fill="${c.score<35?'#14f195':c.score<65?'#ffb020':'#ff5470'}" font-size="12" font-weight="800" text-anchor="${anchor}">${c.score.toFixed(0)}</text>`; }).join('');
+  const dots=comps.map((c,i)=>{ const [x,y]=pt(i,Math.max(.04,c.score/100));
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#14F195" stroke="#070b10" stroke-width="1.6"/>`; }).join('');
+  $('radarSvg').innerHTML =
+    `<defs><linearGradient id="radarGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+       <stop offset="0%" stop-color="#9945FF" stop-opacity=".38"/>
+       <stop offset="100%" stop-color="#14F195" stop-opacity=".30"/></linearGradient></defs>` +
+    [0.25,0.5,0.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="rgba(120,160,200,.16)"/>`).join('') +
+    axes +
+    `<polygon points="${data}" fill="url(#radarGrad)" stroke="#14F195" stroke-width="2" stroke-linejoin="round"/>` +
+    dots + labels;
+}
+
+// --- Buy/sell donut ---
+function renderFlow(tx){
+  const buys=tx?.buys||0, sells=tx?.sells||0, total=buys+sells;
+  const R=62, C=2*Math.PI*R, buyFrac=total?buys/total:0;
+  $('donutSvg').innerHTML =
+    `<circle cx="75" cy="75" r="${R}" fill="none" stroke="rgba(255,84,112,.75)" stroke-width="17"/>` +
+    (total?`<circle cx="75" cy="75" r="${R}" fill="none" stroke="#14f195" stroke-width="17"
+      stroke-dasharray="${(buyFrac*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)" stroke-linecap="round"/>`:'');
+  $('donutPct').textContent = total ? Math.round(buyFrac*100)+'%' : '—';
+  $('flowLegend').innerHTML = total
+    ? `<span><i style="background:var(--ok)"></i><strong>${buys.toLocaleString()}</strong> buys · ${tx.buyers!=null?tx.buyers.toLocaleString()+' buyers':'—'}</span>
+       <span><i style="background:var(--bad)"></i><strong>${sells.toLocaleString()}</strong> sells · ${tx.sellers!=null?tx.sellers.toLocaleString()+' sellers':'—'}</span>
+       <span class="mut" style="font-size:13px">${buys>=sells?'Buy-side pressure on the top pool.':'Sell-side pressure — someone is exiting into strength.'}</span>`
+    : '<span class="mut">No 24h transaction data on the top pool.</span>';
+}
+
+// --- Liquidity by pool bars ---
+function renderPoolBars(poolObjs){
+  const el=$('poolBars');
+  if (!poolObjs.length){ el.innerHTML='<p class="mut">No pools returned.</p>'; return; }
+  const max=Math.max(...poolObjs.map(p=>num(p.attributes.reserve_in_usd)||0),1);
+  el.innerHTML=poolObjs.slice(0,6).map(p=>{
+    const a=p.attributes, liq=num(a.reserve_in_usd)||0, dex=p.relationships?.dex?.data?.id||'';
+    const pct=Math.max(1.5, liq/max*100);
+    return `<div class="poolbar"><span><strong>${esc(a.name||'—')}</strong>
+      <span class="mut" style="font-size:12px"> ${esc(dex)}</span></span>
+      <span class="bar"><i style="width:${pct.toFixed(1)}%;background:linear-gradient(90deg,var(--vio),var(--acc2))"></i></span>
+      <span class="num"><strong>${fmt$(liq)}</strong></span></div>`;
+  }).join('');
+}
+
+// --- Sizing (sliders + number inputs in sync, visual cap bar) ---
 function renderSizing(){
   if (!current) return;
   const {cap, riskPct, stopPct} = sizingInputs();
   const riskBudget = cap*riskPct/100;
-  // Risk-based size, then hard liquidity cap: never exceed 1% of total liquidity (price-impact guard),
-  // tightened further as risk score rises.
   const riskSize = stopPct>0 ? riskBudget/(stopPct/100) : 0;
   const liqCap = current.liq ? current.liq*0.01*(1-current.score/200) : Infinity;
   const maxPos = Math.min(riskSize, liqCap, cap);
   const binding = maxPos===liqCap && liqCap<riskSize ? 'liquidity cap' : 'your risk budget';
   current.maxPos = maxPos; current.sizingInputs = { cap, riskPct, stopPct };
+  const scale = Math.max(riskSize, isFinite(liqCap)?liqCap:0, maxPos, 1);
+  $('sizeBar').innerHTML =
+    `<div class="track"><div class="fill" style="width:${(maxPos/scale*100).toFixed(1)}%"></div>
+     ${isFinite(liqCap)?`<div class="cap" style="left:${Math.min(99,liqCap/scale*100).toFixed(1)}%" title="Liquidity cap"></div>`:''}</div>
+     <div class="labels"><span>✅ Max sane position <strong style="color:var(--txt)">${fmt$(maxPos)}</strong></span>
+     <span>${isFinite(liqCap)?'│ liquidity cap '+fmt$(liqCap):''} · size by risk ${fmt$(riskSize)}</span></div>`;
   $('sizing').innerHTML = [
-    ['Risk budget', fmt$(riskBudget)], ['Size by risk budget', fmt$(riskSize)],
-    ['Liquidity cap (≤1% of pool)', isFinite(liqCap)?fmt$(liqCap):'—'],
-    ['✅ Max sane position', fmt$(maxPos)],
-    ['Loss if stop hits', fmt$(maxPos*stopPct/100)],
-    ['Loss if it rugs to zero', fmt$(maxPos)],
-  ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    ['Risk budget', fmt$(riskBudget), 'what you can lose'],
+    ['Size by risk budget', fmt$(riskSize), 'before liquidity cap'],
+    ['Liquidity cap (≤1% of pool)', isFinite(liqCap)?fmt$(liqCap):'—', 'price-impact guard'],
+    ['✅ Max sane position', fmt$(maxPos), 'binding: '+binding],
+    ['Loss if stop hits', fmt$(maxPos*stopPct/100), 'planned worst case'],
+    ['Loss if it rugs to zero', fmt$(maxPos), 'unplanned worst case'],
+  ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="sub">${s}</div></div>`).join('');
   $('sizingNote').textContent = `Binding constraint: ${binding}. The liquidity cap shrinks as the risk score rises, so dangerous tokens automatically get smaller maximum positions.`;
 }
-['capital','riskPct','stopPct'].forEach(id=>$(id).addEventListener('input',renderSizing));
+function syncSizing(from){
+  const pairs=[['capital','capitalRange'],['riskPct','riskRange'],['stopPct','stopRange']];
+  for (const [n,r] of pairs){
+    if (from===n) $(r).value=$(n).value;
+    if (from===r) $(n).value=$(r).value;
+  }
+  renderSizing();
+}
+['capital','riskPct','stopPct','capitalRange','riskRange','stopRange']
+  .forEach(id=>$(id).addEventListener('input',()=>syncSizing(id)));
+</script>
+<script>
+// --- Scan + result render ---
+function poolAgeDays(a){ return a?.pool_created_at ? (Date.now()-Date.parse(a.pool_created_at))/864e5 : null; }
+function fmtAge(d){ return d==null?'—':(d<1?(d*24).toFixed(1)+'h':d<90?d.toFixed(1)+'d':(d/30.4).toFixed(1)+'mo'); }
+function renderTopPools(poolObjs){
+  if (!poolObjs.length){ $('topPools').innerHTML = '<tr><td colspan="6" class="mut">No pools returned for this token.</td></tr>'; return; }
+  $('topPools').innerHTML = poolObjs.map(p=>{
+    const a=p.attributes, dex=p.relationships?.dex?.data?.id || '—';
+    const chg=num(a.price_change_percentage?.h24);
+    return `<tr><td><strong>${esc(a.name||'—')}</strong><div class="mono mut">${esc(a.address||'')}</div></td>
+      <td>${esc(dex)}</td><td class="num">${fmt$(num(a.reserve_in_usd))}</td>
+      <td class="num">${fmt$(num(a.volume_usd?.h24))}</td><td class="num">${fmtAge(poolAgeDays(a))}</td>
+      <td class="num ${chg==null?'':chg>=0?'up':'down'}">${chg==null?'—':(chg>=0?'+':'')+chg.toFixed(1)+'%'}</td></tr>`;
+  }).join('');
+}
 
 async function scan(mint){
   mint = (mint||'').trim();
-  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
-    $('status').innerHTML='<span class="banner" style="display:block">That does not look like a Solana mint address (base58, 32–44 chars). Paste the token mint, not a wallet or pool address.</span>'; return;
+  if (!MINT_RE.test(mint)) {
+    $('status').innerHTML='<span class="banner">That does not look like a Solana mint address (base58, 32–44 chars). Search by name above, or paste the token mint — not a wallet or pool address.</span>'; return;
   }
+  hideDropdown();
   $('mint').value = mint;
   history.replaceState(null,'','?mint='+mint);
-  if (current?.mint===mint) scanCache.delete(mint); // explicit rescan = fresh data
+  if (current?.mint===mint) scanCache.delete(mint);
   const btn=$('scan'); btn.disabled=true; btn.textContent='Scanning…';
   $('status').textContent = 'Scanning Solana onchain data…';
   try{
     const { t, poolObjs, r, source } = await fetchToken(mint);
     current = r;
-    $('result').classList.remove('hidden');
-    $('tokName').textContent = `${r.name} (${r.symbol})`;
-    $('tokMeta').textContent = mint + (t.coingecko_coin_id ? ` · CoinGecko: ${t.coingecko_coin_id}` : ' · not listed on CoinGecko');
+    const result=$('result');
+    result.classList.remove('hidden');
+    result.querySelectorAll('.card').forEach((c,i)=>{ c.classList.remove('reveal'); void c.offsetWidth;
+      c.style.animationDelay=(REDUCED?0:i*70)+'ms'; c.classList.add('reveal'); });
+    // header
+    const logoEl=$('tokLogo');
+    if (r.image && r.image.startsWith('https://')){
+      logoEl.innerHTML=''; const img=document.createElement('img');
+      img.src=r.image; img.alt=r.name+' logo'; img.referrerPolicy='no-referrer';
+      img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:18px';
+      img.onerror=()=>{ logoEl.textContent=(r.symbol||'?').charAt(0); };
+      logoEl.appendChild(img);
+    } else logoEl.textContent=(r.symbol||'?').charAt(0);
+    $('tokName').textContent=r.name;
+    $('tokSym').textContent='('+r.symbol+')';
+    $('tokMint').textContent=mint;
+    const cg=$('cgBadge');
+    if (r.cgId){ cg.textContent='CoinGecko: '+r.cgId; cg.classList.remove('hidden'); }
+    else { cg.textContent='not listed on CoinGecko'; cg.classList.remove('hidden'); }
+    $('tokPrice').textContent=fmt$(r.price);
+    const chgEl=$('tokChange');
+    if (r.chg24==null){ chgEl.textContent='24h —'; chgEl.className='badge neutral'; }
+    else { chgEl.textContent=(r.chg24>=0?'▲ +':'▼ ')+r.chg24.toFixed(2)+'% · 24h';
+           chgEl.className='badge '+(r.chg24>=0?'ok':'bad'); }
+    const vl = (r.liq&&r.vol!=null)?(r.vol/r.liq):null;
     $('stats').innerHTML = [
-      ['Price (USD)', fmt$(r.price)], ['Liquidity / reserve (USD)', fmt$(r.liq)],
-      ['Volume 24h (USD)', fmt$(r.vol)], ['FDV (USD)', fmt$(r.fdv)], ['Market cap (USD)', fmt$(r.mcap)],
-      ['Top pool age', fmtAge(r.ageDays)],
-    ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-    const color = r.score<35 ? 'var(--ok)' : r.score<65 ? 'var(--warn)' : 'var(--bad)';
-    $('dial').style.borderColor = color; $('scoreN').textContent = r.score; $('scoreN').style.color = color;
-    $('verdict').innerHTML = esc(r.verdict) + ` <span class="badge ${r.score<35?'ok':r.score<65?'warn':'bad'}">${r.score}/100 risk</span>`;
-    $('verdictWhy').textContent = 'Score is a weighted, fully transparent heuristic over CoinGecko onchain data — every component below shows its inputs. Mint authority and holder checks sit below the flags, outside the score.';
+      ['Liquidity / reserve', fmt$(r.liq), 'across top pools'],
+      ['Volume 24h', fmt$(r.vol), vl!=null?vl.toFixed(2)+'× liquidity':''],
+      ['FDV', fmt$(r.fdv), r.liq&&r.fdv?(r.fdv/r.liq).toFixed(0)+'× liquidity':''],
+      ['Market cap', fmt$(r.mcap), r.mcap?'tracked by CoinGecko':'not tracked yet'],
+      ['Top pool age', fmtAge(r.ageDays), poolObjs[0]?.attributes?.name||''],
+      ['Pools found', String(poolObjs.length), 'DEX pools returned'],
+    ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="sub">${esc(s)}</div></div>`).join('');
+    // gauge + radar + components
+    renderGauge(r.score);
+    renderRadar(r.comps);
+    $('verdict').innerHTML = esc(r.verdict) + ` <span class="badge ${scoreBadge(r.score)}">${r.score}/100 risk</span>`;
+    $('verdictWhy').textContent = 'Weighted, fully transparent heuristic over CoinGecko onchain data — the radar and bars below show every input. Mint authority and holder facts sit in their own card, outside the score.';
     $('components').innerHTML = r.comps.map(c=>`
       <div class="comp"><span>${c.name} <span class="mut">(${Math.round(c.weight*100)}%)</span></span>
-      <span class="bar"><i style="width:${c.score.toFixed(0)}%;background:${c.score<35?'var(--ok)':c.score<65?'var(--warn)':'var(--bad)'}"></i></span>
-      <span class="num" style="text-align:right">${c.score.toFixed(0)}/100</span><span class="why">${esc(c.why)}</span></div>`).join('');
-    $('flags').innerHTML = r.flags.map(f=>`<li>${esc(f)}</li>`).join('');
+      <span class="bar"><i style="width:${c.score.toFixed(0)}%;background:${scoreColor(c.score)}"></i></span>
+      <span class="num">${c.score.toFixed(0)}/100</span><span class="why">${esc(c.why)}</span></div>`).join('');
+    $('flags').innerHTML = r.flags.map(f=>
+      `<li class="sev-${f.sev}"><span class="sev">${f.sev==='ok'?'clear':f.sev}</span><span>${esc(f.text)}</span></li>`).join('');
+    renderFlow(r.tx);
+    renderPoolBars(poolObjs);
     renderTopPools(poolObjs);
     renderSizing();
-    loadSparkline(poolObjs[0], mint);
+    loadChart(poolObjs[0], mint);
     loadAuthority(mint);
     const prev = watchlistUpsert(r);
     const d = scoreDelta(prev?.score, r.score);
     $('status').textContent = `Source: ${source} · Solana network · ${new Date().toLocaleTimeString()}` +
       (d==null ? '' : d===0 ? ' · score unchanged since last scan' : ` · score ${d>0?'▲ +':'▼ '}${d} since last scan (${prev.score} → ${r.score})`);
   }catch(e){
-    $('status').innerHTML = `<span class="banner" style="display:block">${esc(e.message)}</span>`;
+    $('status').innerHTML = `<span class="banner">${esc(e.message)}</span>`;
   }finally{ btn.disabled=false; btn.textContent='Scan risk'; }
 }
-$('scan').addEventListener('click',()=>scan($('mint').value));
-$('mint').addEventListener('keydown',e=>{ if(e.key==='Enter') scan($('mint').value); });
-$('settingsBtn').addEventListener('click',()=>$('settings').classList.toggle('hidden'));
-$('cgKey').value = localStorage.getItem('cgKey')||''; $('cgMode').value = localStorage.getItem('cgMode')||'demo';
-$('saveKey').addEventListener('click',()=>{
-  localStorage.setItem('cgKey',$('cgKey').value.trim()); localStorage.setItem('cgMode',$('cgMode').value);
-  $('status').textContent = $('cgKey').value.trim() ? 'CoinGecko API key saved in this browser.' : 'Key cleared — using GeckoTerminal public fallback.';
-  loadTrending();
+$('copyMint').addEventListener('click', async ()=>{
+  if (!current?.mint) return;
+  try{ await navigator.clipboard.writeText(current.mint); toast('Mint address copied'); }
+  catch(e){ toast('Copy blocked by browser'); }
 });
 
-// --- Top pools breakdown ---
-function poolAgeDays(a){ return a?.pool_created_at ? (Date.now()-Date.parse(a.pool_created_at))/864e5 : null; }
-function fmtAge(d){ return d==null?'—':(d<1?(d*24).toFixed(1)+'h':d<90?d.toFixed(1)+'d':(d/30.4).toFixed(1)+'mo'); }
-function renderTopPools(poolObjs){
-  if (!poolObjs.length){ $('topPools').innerHTML = '<tr><td colspan="6" class="mut">No pools returned for this token.</td></tr>'; return; }
-  const sorted = [...poolObjs].sort((x,y)=>(num(y.attributes.reserve_in_usd)||0)-(num(x.attributes.reserve_in_usd)||0));
-  $('topPools').innerHTML = sorted.map(p=>{
-    const a=p.attributes, dex=p.relationships?.dex?.data?.id || '—';
-    const chg=num(a.price_change_percentage?.h24);
-    return `<tr><td>${esc(a.name||'—')}<div class="mono mut">${esc(a.address||'')}</div></td>
-      <td>${esc(dex)}</td><td class="num">${fmt$(num(a.reserve_in_usd))}</td>
-      <td class="num">${fmt$(num(a.volume_usd?.h24))}</td><td class="num">${fmtAge(poolAgeDays(a))}</td>
-      <td class="num" style="color:${chg==null?'inherit':chg>=0?'var(--ok)':'var(--bad)'}">${chg==null?'—':(chg>=0?'+':'')+chg.toFixed(1)+'%'}</td></tr>`;
-  }).join('');
-}
-
-// --- Price history sparkline (top pool OHLCV, daily closes in USD) ---
-async function loadSparkline(poolObj, mint){
-  const box=$('sparkBox'); box.classList.add('hidden');
+// --- Area price chart (top pool OHLCV daily closes, hover tooltip) ---
+let chartRows=[];
+async function loadChart(poolObj, mint){
+  const box=$('sparkBox'); box.classList.add('hidden'); chartRows=[];
   const addr=poolObj?.attributes?.address;
-  if (!addr || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)) return;
+  if (!addr || !MINT_RE.test(addr)) return;
   const rel=poolObj.relationships||{};
   const side = rel.base_token?.data?.id==='solana_'+mint ? 'base'
              : rel.quote_token?.data?.id==='solana_'+mint ? 'quote' : null;
-  if (!side) return; // scanned token is neither side of its top pool — don't show a misleading chart
+  if (!side) return;
   try{
     const { json } = await api(`/networks/solana/pools/${addr}/ohlcv/day?aggregate=1&limit=30&currency=usd&token=${side}`);
     const rows=(json.data?.attributes?.ohlcv_list||[])
       .map(r=>({ts:r[0],close:num(r[4])})).filter(r=>r.close!=null&&r.close>0)
       .sort((a,b)=>a.ts-b.ts);
-    if (rows.length<2) return;
+    if (rows.length<2 || current?.mint!==mint) return;
+    chartRows=rows;
     const closes=rows.map(r=>r.close), min=Math.min(...closes), max=Math.max(...closes),
           last=closes[closes.length-1], first=closes[0];
-    const W=600,H=90,pad=6, span=(max-min)||Math.abs(max)*0.01||1;
-    const pts=closes.map((c,i)=>`${(pad+i*(W-2*pad)/(closes.length-1)).toFixed(1)},${(H-pad-((c-min)/span)*(H-2*pad)).toFixed(1)}`).join(' ');
-    const up=last>=first, color=up?'var(--ok)':'var(--bad)';
+    const W=720,H=210,padX=8,padT=14,padB=22, span=(max-min)||Math.abs(max)*0.01||1;
+    const X=i=>padX+i*(W-2*padX)/(closes.length-1);
+    const Y=c=>padT+(1-(c-min)/span)*(H-padT-padB);
+    const line=closes.map((c,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(c).toFixed(1)}`).join(' ');
+    const area=`${line} L${X(closes.length-1).toFixed(1)} ${H-padB} L${X(0).toFixed(1)} ${H-padB} Z`;
+    const up=last>=first, col=up?'#14f195':'#ff5470';
+    const grid=[0,.25,.5,.75,1].map(f=>{ const y=padT+f*(H-padT-padB), v=max-f*span;
+      return `<line x1="${padX}" x2="${W-padX}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(120,160,200,.12)"/>
+              <text x="${W-padX}" y="${(y-4).toFixed(1)}" fill="#64798c" font-size="11" text-anchor="end">${esc(fmt$(v))}</text>`; }).join('');
     $('sparkSvg').innerHTML =
-      `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` +
-      `<circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="3.5" fill="${color}"/>`;
+      `<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+         <stop offset="0%" stop-color="${col}" stop-opacity=".38"/>
+         <stop offset="60%" stop-color="#9945FF" stop-opacity=".14"/>
+         <stop offset="100%" stop-color="#9945FF" stop-opacity="0"/></linearGradient>
+       <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+         <stop offset="0%" stop-color="#9945FF"/><stop offset="100%" stop-color="${col}"/></linearGradient></defs>` +
+      grid +
+      `<path d="${area}" fill="url(#areaFill)"/>` +
+      `<path d="${line}" fill="none" stroke="url(#lineGrad)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle id="chartDot" r="4.5" fill="${col}" stroke="#070b10" stroke-width="2" style="display:none"/>` +
+      `<line id="chartLine" y1="${padT}" y2="${H-padB}" stroke="rgba(234,242,248,.35)" style="display:none"/>`;
     const chg=(last/first-1)*100;
-    $('sparkChange').textContent = `${rows.length}d ${chg>=0?'+':''}${chg.toFixed(1)}%`;
-    $('sparkChange').style.color = color;
+    const chgEl=$('sparkChange');
+    chgEl.textContent=`${rows.length}d ${chg>=0?'▲ +':'▼ '}${chg.toFixed(1)}%`;
+    chgEl.className='badge '+(up?'ok':'bad');
     const d0=new Date(rows[0].ts*1000).toLocaleDateString(), d1=new Date(rows[rows.length-1].ts*1000).toLocaleDateString();
     $('sparkMeta').innerHTML =
-      `<span>${esc(d0)} → ${esc(d1)}</span><span>Low ${fmt$(min)}</span><span>High ${fmt$(max)}</span><span>Last ${fmt$(last)}</span>` +
-      `<span>Pool ${esc(poolObj.attributes.name||'')}</span>`;
+      `<span>${esc(d0)} → ${esc(d1)}</span><span>Low <strong>${fmt$(min)}</strong></span>` +
+      `<span>High <strong>${fmt$(max)}</strong></span><span>Last <strong>${fmt$(last)}</strong></span>` +
+      `<span>Pool ${esc(poolObj.attributes.name||'')}</span><span>Data by CoinGecko API</span>`;
     box.classList.remove('hidden');
-  }catch(e){ /* OHLCV unavailable — sparkline stays hidden, rest of scan unaffected */ }
+  }catch(e){ /* OHLCV unavailable — chart stays hidden, rest of scan unaffected */ }
 }
+$('chartBox').addEventListener('mousemove', e=>{
+  if (!chartRows.length) return;
+  const svg=$('sparkSvg'), rect=svg.getBoundingClientRect();
+  const frac=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
+  const i=Math.round(frac*(chartRows.length-1)), row=chartRows[i];
+  const W=720,H=210,padX=8,padT=14,padB=22;
+  const closes=chartRows.map(r=>r.close), min=Math.min(...closes), max=Math.max(...closes), span=(max-min)||1;
+  const x=padX+i*(W-2*padX)/(chartRows.length-1), y=padT+(1-(row.close-min)/span)*(H-padT-padB);
+  const dot=$('chartDot'), line=$('chartLine'), tip=$('chartTip');
+  if (dot){ dot.setAttribute('cx',x); dot.setAttribute('cy',y); dot.style.display=''; }
+  if (line){ line.setAttribute('x1',x); line.setAttribute('x2',x); line.style.display=''; }
+  tip.style.display='block';
+  tip.style.left=(x/W*rect.width)+'px'; tip.style.top=(y/H*rect.height)+'px';
+  tip.innerHTML=`<strong>${fmt$(row.close)}</strong> · ${esc(new Date(row.ts*1000).toLocaleDateString())}`;
+});
+$('chartBox').addEventListener('mouseleave', ()=>{
+  $('chartTip').style.display='none';
+  const d=$('chartDot'), l=$('chartLine');
+  if (d) d.style.display='none'; if (l) l.style.display='none';
+});
 
 // --- Shareable verdict ---
 $('copyVerdict').addEventListener('click', async ()=>{
@@ -492,7 +997,7 @@ $('copyVerdict').addEventListener('click', async ()=>{
     `Mint: ${current.mint}`,
     `Risk score: ${current.score}/100 — ${current.verdict||''}`,
     `Price ${fmt$(current.price)} · Liquidity ${fmt$(current.liq)} · Volume 24h ${fmt$(current.vol)} · FDV ${fmt$(current.fdv)}`,
-    `Red flags: ${current.flags.slice(0,3).join(' | ')}`,
+    `Red flags: ${current.flags.map(f=>f.text).slice(0,3).join(' | ')}`,
     `Max sane position: ${fmt$(current.maxPos)} (capital ${fmt$(si.cap)}, risk ${si.riskPct}%/trade, stop ${si.stopPct}%)`,
     `Scan it yourself: ${url}`,
     current.authoritySummary ? `Authority/holders: ${current.authoritySummary}` : null,
@@ -503,10 +1008,108 @@ $('copyVerdict').addEventListener('click', async ()=>{
   setTimeout(()=>$('copyStatus').textContent='', 3000);
 });
 
+// --- Search by name/symbol (CoinGecko onchain /search/pools, Solana-pinned) ---
+let searchTimer=null, searchSeq=0, ddItems=[], ddActive=-1;
+function hideDropdown(){ $('searchDropdown').classList.add('hidden');
+  $('mint').setAttribute('aria-expanded','false'); ddActive=-1; }
+async function runSearch(q){
+  const seq=++searchSeq, dd=$('searchDropdown');
+  dd.innerHTML='<div class="dd-empty"><div class="skel" style="min-height:20px"></div></div>';
+  dd.classList.remove('hidden'); $('mint').setAttribute('aria-expanded','true');
+  try{
+    const { json } = await api(`/search/pools?query=${encodeURIComponent(q)}&network=solana&include=base_token`);
+    if (seq!==searchSeq) return;
+    const tokens={}; (json.included||[]).forEach(i=>tokens[i.id]=i.attributes);
+    const seen=new Map();
+    for (const p of (json.data||[])){
+      const btId=p.relationships?.base_token?.data?.id;
+      const bt=tokens[btId];
+      const mint=(bt?.address && MINT_RE.test(bt.address)) ? bt.address
+        : (btId?.startsWith('solana_') && MINT_RE.test(btId.slice(7)) ? btId.slice(7) : null);
+      if (!mint) continue;
+      const liq=num(p.attributes.reserve_in_usd)||0;
+      if (!seen.has(mint) || liq>seen.get(mint).liq)
+        seen.set(mint,{mint,liq,pair:p.attributes.name||'',name:bt?.name||p.attributes.name||'Unknown',
+          symbol:bt?.symbol||'?',image:bt?.image_url||null,cg:bt?.coingecko_coin_id||null});
+    }
+    const ql=q.trim().toLowerCase();
+    const rank=it=>(it.symbol.toLowerCase()===ql?2:0)+(it.cg?1:0);
+    ddItems=[...seen.values()].sort((a,b)=>rank(b)-rank(a)||b.liq-a.liq).slice(0,8);
+    if (!ddItems.length){
+      dd.innerHTML=`<div class="dd-empty">No Solana tokens found for “${esc(q)}”. Try the exact symbol, or paste the mint address.</div>`;
+      return;
+    }
+    dd.innerHTML=ddItems.map((it,i)=>
+      `<button class="dd-item" type="button" role="option" data-dd="${i}" aria-selected="false">
+        ${avatar(it.image,it.symbol)}
+        <span><span class="nm">${esc(it.name)}</span> <span class="mut">(${esc(it.symbol)})</span>
+        <span class="pair" style="display:block">${esc(it.pair)} · ${esc(it.mint.slice(0,4))}…${esc(it.mint.slice(-4))}${it.cg?' · <span style="color:var(--cg);font-weight:700">CoinGecko listed</span>':''}</span></span>
+        <span class="liq"><strong>${fmt$(it.liq)}</strong><small>top pool liquidity</small></span>
+      </button>`).join('') +
+      `<div class="dd-empty" style="padding:9px 14px;font-size:12px">Data by CoinGecko API · verify the mint before trading — names can be spoofed</div>`;
+    dd.querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',()=>{
+      const it=ddItems[Number(b.dataset.dd)];
+      const prev=$('searchPreview');
+      if (it.image && it.image.startsWith('https://')){ prev.src=it.image; prev.style.display='block'; }
+      scan(it.mint);
+      document.querySelector('.hero').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
+    }));
+  }catch(e){
+    if (seq!==searchSeq) return;
+    dd.innerHTML=`<div class="dd-empty">${esc(e.message)} You can still paste a mint address and scan.</div>`;
+  }
+}
+$('mint').addEventListener('input', ()=>{
+  const q=$('mint').value.trim();
+  $('searchPreview').style.display='none';
+  clearTimeout(searchTimer);
+  if (MINT_RE.test(q) || q.length<2){ hideDropdown(); return; }
+  searchTimer=setTimeout(()=>runSearch(q), 320);
+});
+$('mint').addEventListener('keydown', e=>{
+  const dd=$('searchDropdown'), open=!dd.classList.contains('hidden') && ddItems.length;
+  if (e.key==='Escape'){ hideDropdown(); return; }
+  if (open && (e.key==='ArrowDown'||e.key==='ArrowUp')){
+    e.preventDefault();
+    ddActive = e.key==='ArrowDown' ? Math.min(ddItems.length-1,ddActive+1) : Math.max(0,ddActive-1);
+    dd.querySelectorAll('.dd-item').forEach((el,i)=>{
+      el.classList.toggle('active',i===ddActive); el.setAttribute('aria-selected',i===ddActive?'true':'false'); });
+    return;
+  }
+  if (e.key==='Enter'){
+    const q=$('mint').value.trim();
+    if (MINT_RE.test(q)) scan(q);
+    else if (open) scan(ddItems[Math.max(0,ddActive)].mint);
+    else if (q.length>=2) runSearch(q);
+  }
+});
+document.addEventListener('click', e=>{
+  if (!e.target.closest('.searchwrap')) hideDropdown();
+});
+$('scan').addEventListener('click', ()=>{
+  const q=$('mint').value.trim();
+  if (MINT_RE.test(q)) scan(q);
+  else if (ddItems.length && !$('searchDropdown').classList.contains('hidden')) scan(ddItems[Math.max(0,ddActive)].mint);
+  else if (q.length>=2) runSearch(q);
+  else $('status').innerHTML='<span class="banner">Type a token name (e.g. BONK) or paste a Solana mint address first.</span>';
+});
+$('settingsBtn').addEventListener('click', ()=>{
+  const s=$('settings'); s.classList.toggle('hidden');
+  $('settingsBtn').setAttribute('aria-expanded', s.classList.contains('hidden')?'false':'true');
+});
+$('cgKey').value = localStorage.getItem('cgKey')||''; $('cgMode').value = localStorage.getItem('cgMode')||'demo';
+$('saveKey').addEventListener('click', ()=>{
+  localStorage.setItem('cgKey',$('cgKey').value.trim()); localStorage.setItem('cgMode',$('cgMode').value);
+  $('status').textContent = $('cgKey').value.trim() ? 'CoinGecko API key saved in this browser.' : 'Key cleared — using GeckoTerminal public fallback.';
+  loadTrending();
+});
+document.querySelectorAll('.example').forEach(a=>a.addEventListener('click',()=>scan(a.dataset.mint)));
+</script>
+<script>
 // --- Blockchain layer: read-only Solana wallet (connect or paste, NEVER sign) ---
 const SOL_RPC='https://api.mainnet-beta.solana.com';
 const SPL_TOKEN_PROGRAM='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
-const riskCache=new Map(); // mint -> {score, verdict, name, symbol}
+const riskCache=new Map();
 async function rpc(method, params){
   const r=await fetch(SOL_RPC,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
@@ -523,13 +1126,14 @@ async function riskForMint(mint){
   const t=json.data.attributes;
   const pool=(json.included||[]).find(i=>i.type==='pool')?.attributes||null;
   const r=riskModel(t,pool);
-  const out={score:r.score,verdict:verdictFor(r.score),name:t.name||'Unknown',symbol:t.symbol||'?'};
+  const out={score:r.score,verdict:verdictFor(r.score),name:t.name||'Unknown',
+    symbol:t.symbol||'?',price:num(t.price_usd),image:t.image_url||null};
   riskCache.set(mint,out); return out;
 }
 const sleep=ms=>new Promise(res=>setTimeout(res,ms));
 async function analyzeWallet(address){
   address=(address||'').trim();
-  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)){
+  if (!MINT_RE.test(address)){
     $('walletStatus').innerHTML='<span class="err">That does not look like a Solana wallet address (base58, 32–44 chars).</span>'; return;
   }
   $('walletAddr').value=address;
@@ -547,47 +1151,68 @@ async function analyzeWallet(address){
       .map(i=>({mint:i.mint, amount:num(i.tokenAmount.uiAmount), amountStr:i.tokenAmount.uiAmountString}))
       .sort((a,b)=>b.amount-a.amount);
     $('walletStats').innerHTML=[
-      ['Wallet', address.slice(0,4)+'…'+address.slice(-4)],
-      ['SOL balance', sol.toFixed(4)+' SOL'],
-      ['SPL holdings (non-zero)', String(holdings.length)],
-    ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('');
+      ['Wallet', address.slice(0,4)+'…'+address.slice(-4), 'read-only'],
+      ['SOL balance', sol.toFixed(4)+' SOL', 'native balance'],
+      ['SPL holdings', String(holdings.length), 'non-zero token accounts'],
+      ['Risk-scanned', 'top '+Math.min(5,holdings.length), 'sequential, cached'],
+    ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="sub">${esc(s)}</div></div>`).join('');
     const top=holdings.slice(0,5);
     $('holdings').innerHTML = top.length ? top.map((h,i)=>
       `<tr><td><span id="holdName${i}" class="mut">scanning…</span><div class="mono mut">${esc(h.mint)}</div></td>
-       <td class="num">${esc(h.amountStr)}</td><td class="num" id="holdRisk${i}">…</td><td id="holdVerdict${i}" class="mut">…</td>
-       <td><button class="ghost small" data-scan-mint="${esc(h.mint)}">Scan</button></td></tr>`).join('')
-      : '<tr><td colspan="5" class="mut">No non-zero SPL token holdings found for this wallet.</td></tr>';
+       <td class="num">${esc(h.amountStr)}</td><td class="num" id="holdValue${i}">…</td>
+       <td class="num" id="holdRisk${i}">…</td><td id="holdVerdict${i}" class="mut">…</td>
+       <td><button class="btn ghost small" data-scan-mint="${esc(h.mint)}">Scan</button></td></tr>`).join('')
+      : '<tr><td colspan="6" class="mut">No non-zero SPL token holdings found for this wallet.</td></tr>';
+    $('allocBars').innerHTML = top.length
+      ? top.map((h,i)=>`<div class="alloc-row"><span id="allocName${i}" class="mut">scanning…</span>
+          <span class="bar"><i id="allocBar${i}" style="width:0%"></i></span>
+          <span class="num" id="allocPct${i}">…</span></div>`).join('')
+      : '<p class="mut" style="margin:0">Nothing to allocate — wallet holds no SPL tokens.</p>';
     $('walletResult').classList.remove('hidden');
     document.querySelectorAll('[data-scan-mint]').forEach(b=>b.addEventListener('click',()=>{
-      scan(b.dataset.scanMint); window.scrollTo({top:0,behavior:'smooth'});
+      scan(b.dataset.scanMint); window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
     }));
     $('walletStatus').textContent=`Read-only via Solana mainnet RPC · ${new Date().toLocaleTimeString()} · no signing requested`;
-    // Auto-scan top holdings sequentially (rate-limit friendly), cached per mint.
+    const values=new Array(top.length).fill(null);
     for (let i=0;i<top.length;i++){
       try{
         const r=await riskForMint(top[i].mint);
-        const color=r.score<35?'var(--ok)':r.score<65?'var(--warn)':'var(--bad)';
-        $('holdName'+i).textContent=`${r.name} (${r.symbol})`;
+        values[i]=(r.price!=null)?top[i].amount*r.price:null;
+        $('holdName'+i).innerHTML=`${avatar(r.image,r.symbol)} <strong>${esc(r.name)} (${esc(r.symbol)})</strong>`;
         $('holdName'+i).classList.remove('mut');
-        $('holdRisk'+i).innerHTML=`<strong style="color:${color}">${r.score}/100</strong>`;
+        $('holdValue'+i).textContent=values[i]!=null?fmt$(values[i]):'—';
+        $('holdRisk'+i).innerHTML=`<span class="badge ${scoreBadge(r.score)}">${r.score}/100</span>`;
         $('holdVerdict'+i).textContent=r.verdict;
+        $('allocName'+i).textContent=`${r.symbol} · risk ${r.score}`;
+        $('allocName'+i).classList.remove('mut');
       }catch(e){
         $('holdName'+i).textContent='scan failed';
-        $('holdRisk'+i).textContent='—';
+        $('holdValue'+i).textContent='—'; $('holdRisk'+i).textContent='—';
         $('holdVerdict'+i).textContent='no onchain data';
+        $('allocName'+i).textContent='unpriced';
       }
+      // live allocation bars as values arrive
+      const total=values.reduce((s,v)=>s+(v||0),0);
+      if (total>0) values.forEach((v,j)=>{
+        const pct=v!=null?v/total*100:0;
+        const bar=$('allocBar'+j), lab=$('allocPct'+j);
+        if (bar){ bar.style.width=Math.max(pct,0.6)+'%';
+          bar.style.background='linear-gradient(90deg,var(--acc2),var(--acc))'; }
+        if (lab) lab.textContent=v!=null?pct.toFixed(1)+'%':'—';
+      });
       if (i<top.length-1) await sleep(350);
     }
   }catch(e){ $('walletStatus').innerHTML=`<span class="err">${esc(e.message)}</span>`; }
 }
 $('analyzeWallet').addEventListener('click',()=>analyzeWallet($('walletAddr').value));
 $('walletAddr').addEventListener('keydown',e=>{ if(e.key==='Enter') analyzeWallet($('walletAddr').value); });
-$('connectWallet').addEventListener('click',async ()=>{
+async function connectPhantom(){
   const provider=window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);
   if (!provider){
     $('walletStatus').innerHTML='No Phantom wallet detected in this browser. Install it from '+
       '<a href="https://phantom.app" target="_blank" rel="noopener">phantom.app</a>, '+
-      'or just paste any Solana wallet address above — analysis is read-only either way.';
+      'or just paste any Solana wallet address — analysis is read-only either way.';
+    $('walletCard').scrollIntoView({behavior:REDUCED?'auto':'smooth'});
     return;
   }
   try{
@@ -595,28 +1220,32 @@ $('connectWallet').addEventListener('click',async ()=>{
     const resp=await provider.connect(); // connect only; this app never requests signatures
     const address=resp?.publicKey?.toString() || provider.publicKey?.toString();
     if (!address) throw new Error('Wallet connected but no public key returned.');
-    $('connectWallet').textContent='Connected: '+address.slice(0,4)+'…'+address.slice(-4);
+    const label='Connected: '+address.slice(0,4)+'…'+address.slice(-4);
+    $('connectWallet').textContent=label;
+    $('connectWalletTop').textContent=label;
+    $('walletCard').scrollIntoView({behavior:REDUCED?'auto':'smooth'});
     analyzeWallet(address);
   }catch(e){
-    $('walletStatus').innerHTML=`<span class="err">Wallet connect cancelled or failed: ${esc(e.message||e)}</span> You can still paste an address above.`;
+    $('walletStatus').innerHTML=`<span class="err">Wallet connect cancelled or failed: ${esc(e.message||e)}</span> You can still paste an address.`;
   }
-});
-
-
+}
+$('connectWallet').addEventListener('click',connectPhantom);
+$('connectWalletTop').addEventListener('click',connectPhantom);
 
 // --- Mint authority & holder concentration (Solana RPC, outside the score) ---
 async function loadAuthority(mint){
   const stats=$('authorityStats'), flagsEl=$('authorityFlags'), note=$('authorityNote');
-  stats.innerHTML='<div class="skel" style="min-height:64px"></div>'; flagsEl.innerHTML=''; note.textContent='Reading mint account from Solana mainnet…';
+  stats.innerHTML='<div class="skel" style="min-height:74px"></div>'; flagsEl.innerHTML='';
+  note.textContent='Reading mint account from Solana mainnet…';
   const [infoRes, largestRes] = await Promise.allSettled([
     rpc('getAccountInfo',[mint,{encoding:'jsonParsed'}]),
     rpc('getTokenLargestAccounts',[mint]),
   ]);
-  if (current?.mint !== mint) return; // user already scanned something else
+  if (current?.mint !== mint) return;
   const info = infoRes.status==='fulfilled' ? infoRes.value?.value?.data?.parsed?.info : null;
   const owner = infoRes.status==='fulfilled' ? infoRes.value?.value?.owner : null;
   if (!info){
-    stats.innerHTML='<div class="stat"><div class="k">Authority check</div><div class="v">Unavailable</div></div>';
+    stats.innerHTML='<div class="stat"><div class="k">Authority check</div><div class="v">Unavailable</div><div class="sub">see note below</div></div>';
     note.textContent = owner && owner!==SPL_TOKEN_PROGRAM
       ? 'This mint is not a classic SPL Token mint (it may be Token-2022), so authority fields could not be parsed here. Verify authorities on a Solana explorer.'
       : 'Mint account could not be read from the public RPC right now (it rate-limits). The risk score above is unaffected; retry the scan in a few seconds.';
@@ -636,21 +1265,21 @@ async function loadAuthority(mint){
   }
   const authBadge=a=>a?'<span class="badge bad">LIVE</span>':'<span class="badge ok">RENOUNCED</span>';
   stats.innerHTML=[
-    ['Mint authority', authBadge(mintAuth)],
-    ['Freeze authority', authBadge(freezeAuth)],
-    ['Decimals', String(decimals ?? '—')],
-    ['Total supply (tokens)', supplyUi==null?'—':supplyUi.toLocaleString('en-US',{maximumFractionDigits:0})],
-    ['Top 1 holder share', conc?conc.top1Pct.toFixed(2)+'%':'—'],
-    ['Top 10 holders share', conc?conc.top10Pct.toFixed(2)+'%':'—'],
-  ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:17px">${v}</div></div>`).join('');
+    ['Mint authority', authBadge(mintAuth), mintAuth?mintAuth.slice(0,4)+'…'+mintAuth.slice(-4):'cannot print supply'],
+    ['Freeze authority', authBadge(freezeAuth), freezeAuth?freezeAuth.slice(0,4)+'…'+freezeAuth.slice(-4):'cannot freeze accounts'],
+    ['Decimals', String(decimals ?? '—'), 'token precision'],
+    ['Total supply', supplyUi==null?'—':supplyUi.toLocaleString('en-US',{maximumFractionDigits:0}), 'tokens'],
+    ['Top 1 holder share', conc?conc.top1Pct.toFixed(2)+'%':'—', conc?'of supply':'RPC rate-limited'],
+    ['Top 10 holders share', conc?conc.top10Pct.toFixed(2)+'%':'—', conc?'of supply':'RPC rate-limited'],
+  ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:18px">${v}</div><div class="sub">${esc(s)}</div></div>`).join('');
   const flags=[];
-  if (mintAuth) flags.push(`Mint authority is LIVE (${mintAuth.slice(0,4)}…${mintAuth.slice(-4)}): whoever holds it can print new supply and dilute you. For stablecoins/large issuers this is expected; for a fresh memecoin it is a major rug vector.`);
-  if (freezeAuth) flags.push(`Freeze authority is LIVE (${freezeAuth.slice(0,4)}…${freezeAuth.slice(-4)}): holder accounts can be frozen, which can trap your tokens. Expected for regulated stablecoins, dangerous for anonymous launches.`);
-  if (!mintAuth && !freezeAuth) flags.push('Both authorities renounced — supply cannot be printed and accounts cannot be frozen by an admin key.');
-  if (conc && conc.top10Pct>50) flags.push(`Top 10 token accounts hold ${conc.top10Pct.toFixed(1)}% of supply — extreme concentration; a few wallets can crash the price. (Pool/vault accounts may be included.)`);
-  else if (conc && conc.top1Pct>20) flags.push(`Largest token account holds ${conc.top1Pct.toFixed(1)}% of supply — check whether it is a pool vault or a single whale.`);
-  else if (conc) flags.push(`Holder concentration looks distributed at the top: top 10 accounts hold ${conc.top10Pct.toFixed(1)}% of supply.`);
-  flagsEl.innerHTML=flags.map(f=>`<li>${esc(f)}</li>`).join('');
+  if (mintAuth) flags.push({sev:'high',text:`Mint authority is LIVE (${mintAuth.slice(0,4)}…${mintAuth.slice(-4)}): whoever holds it can print new supply and dilute you. For stablecoins/large issuers this is expected; for a fresh memecoin it is a major rug vector.`});
+  if (freezeAuth) flags.push({sev:'high',text:`Freeze authority is LIVE (${freezeAuth.slice(0,4)}…${freezeAuth.slice(-4)}): holder accounts can be frozen, which can trap your tokens. Expected for regulated stablecoins, dangerous for anonymous launches.`});
+  if (!mintAuth && !freezeAuth) flags.push({sev:'ok',text:'Both authorities renounced — supply cannot be printed and accounts cannot be frozen by an admin key.'});
+  if (conc && conc.top10Pct>50) flags.push({sev:'high',text:`Top 10 token accounts hold ${conc.top10Pct.toFixed(1)}% of supply — extreme concentration; a few wallets can crash the price. (Pool/vault accounts may be included.)`});
+  else if (conc && conc.top1Pct>20) flags.push({sev:'med',text:`Largest token account holds ${conc.top1Pct.toFixed(1)}% of supply — check whether it is a pool vault or a single whale.`});
+  else if (conc) flags.push({sev:'ok',text:`Holder concentration looks distributed at the top: top 10 accounts hold ${conc.top10Pct.toFixed(1)}% of supply.`});
+  flagsEl.innerHTML=flags.map(f=>`<li class="sev-${f.sev}"><span class="sev">${f.sev==='ok'?'clear':f.sev}</span><span>${esc(f.text)}</span></li>`).join('');
   note.textContent='Source: Solana mainnet RPC getAccountInfo' + (conc?' + getTokenLargestAccounts':'') + '. ' + concNote;
   if (current) current.authoritySummary=
     `mint authority ${mintAuth?'LIVE':'renounced'}, freeze authority ${freezeAuth?'LIVE':'renounced'}` +
@@ -661,34 +1290,35 @@ async function loadAuthority(mint){
 async function compare(){
   const a=($('mint').value||'').trim(), b=($('mintB').value||'').trim();
   const st=$('compareStatus'), out=$('compareResult');
-  const valid=m=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m);
-  if (!valid(a)){ st.innerHTML='<span class="banner" style="display:block">Scan or paste the first token mint at the top first.</span>'; return; }
-  if (!valid(b)){ st.innerHTML='<span class="banner" style="display:block">Second mint does not look like a Solana mint address (base58, 32–44 chars).</span>'; return; }
-  if (a===b){ st.innerHTML='<span class="banner" style="display:block">Both mints are the same token — paste a different second mint to compare.</span>'; return; }
+  if (!MINT_RE.test(a)){ st.innerHTML='<span class="banner">Scan or paste the first token mint at the top first.</span>'; return; }
+  if (!MINT_RE.test(b)){ st.innerHTML='<span class="banner">Second mint does not look like a Solana mint address (base58, 32–44 chars).</span>'; return; }
+  if (a===b){ st.innerHTML='<span class="banner">Both mints are the same token — paste a different second mint to compare.</span>'; return; }
   const btn=$('compareBtn'); btn.disabled=true; btn.textContent='Comparing…';
-  st.textContent='Scanning both tokens…'; out.innerHTML='<div class="skel" style="min-height:120px"></div>';
+  st.textContent='Scanning both tokens…'; out.innerHTML='<div class="skel" style="min-height:140px"></div>';
   try{
     const [ra,rb]=await Promise.all([fetchToken(a),fetchToken(b)]);
     const si=sizingInputs();
     const A=ra.r, B=rb.r, safer = A.score===B.score ? 0 : (A.score<B.score?1:2);
     const cell=(v,side)=>`<td class="num${safer===side?' safer':''}">${v}</td>`;
+    const head=(r,side)=>`<th class="num${safer===side?' safer':''}">${avatar(r.image,r.symbol)}
+      ${esc(r.name)} (${esc(r.symbol)})${safer===side?' ✓ safer':''}</th>`;
     const rows=[
-      ['Risk score /100 (lower = safer)', A.score, B.score],
+      ['Risk score /100 (lower = safer)', `<strong style="color:${scoreColor(A.score)}">${A.score}</strong>`, `<strong style="color:${scoreColor(B.score)}">${B.score}</strong>`],
       ['Verdict', esc(A.verdict), esc(B.verdict)],
       ['Price (USD)', fmt$(A.price), fmt$(B.price)],
+      ['24h change', A.chg24==null?'—':(A.chg24>=0?'+':'')+A.chg24.toFixed(1)+'%', B.chg24==null?'—':(B.chg24>=0?'+':'')+B.chg24.toFixed(1)+'%'],
       ['Liquidity (USD)', fmt$(A.liq), fmt$(B.liq)],
       ['Volume 24h (USD)', fmt$(A.vol), fmt$(B.vol)],
       ['FDV (USD)', fmt$(A.fdv), fmt$(B.fdv)],
       ['Top pool age', fmtAge(A.ageDays), fmtAge(B.ageDays)],
       [`Max sane position (capital ${fmt$(si.cap)}, risk ${si.riskPct}%, stop ${si.stopPct}%)`, fmt$(maxSane(A,si)), fmt$(maxSane(B,si))],
     ];
-    out.innerHTML=`<table><thead><tr><th>Metric</th>
-      <th class="num${safer===1?' safer':''}">${esc(A.name)} (${esc(A.symbol)})${safer===1?' ✓ safer':''}</th>
-      <th class="num${safer===2?' safer':''}">${esc(B.name)} (${esc(B.symbol)})${safer===2?' ✓ safer':''}</th></tr></thead>
-      <tbody>${rows.map(([k,va,vb])=>`<tr><td>${k}</td>${cell(va,1)}${cell(vb,2)}</tr>`).join('')}</tbody></table>`;
+    out.innerHTML=`<table><thead><tr><th>Metric</th>${head(A,1)}${head(B,2)}</tr></thead>
+      <tbody>${rows.map(([k,va,vb])=>`<tr><td>${k}</td>${cell(va,1)}${cell(vb,2)}</tr>`).join('')}</tbody></table>
+      <p class="attrib">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></p>`;
     st.textContent = safer===0 ? 'Dead heat on risk score — compare liquidity and pool age before sizing either.'
       : `${safer===1?A.name:B.name} is the safer of the two by risk score. Safer does not mean safe — check red flags before sizing.`;
-  }catch(e){ out.innerHTML=''; st.innerHTML=`<span class="banner" style="display:block">${esc(e.message)}</span>`; }
+  }catch(e){ out.innerHTML=''; st.innerHTML=`<span class="banner">${esc(e.message)}</span>`; }
   finally{ btn.disabled=false; btn.textContent='Compare'; }
 }
 $('compareBtn').addEventListener('click',compare);
@@ -702,7 +1332,7 @@ function watchlistUpsert(r){
   const list=watchlistLoad();
   const prev=list.find(x=>x.mint===r.mint)||null;
   const next=list.filter(x=>x.mint!==r.mint);
-  next.unshift({mint:r.mint,name:r.name,symbol:r.symbol,score:r.score,ts:Date.now(),
+  next.unshift({mint:r.mint,name:r.name,symbol:r.symbol,score:r.score,image:r.image||null,ts:Date.now(),
     prevScore: prev?prev.score:null});
   watchlistSave(next); renderWatchlist();
   return prev;
@@ -710,22 +1340,26 @@ function watchlistUpsert(r){
 function renderWatchlist(){
   const list=watchlistLoad(), el=$('watchlist');
   if (!list.length){
-    el.innerHTML='<p class="mut" style="margin:0">Nothing here yet — scan a token above and it will be remembered here with its score.</p>'; return;
+    el.innerHTML='<p class="mut" style="margin:0;font-size:13.5px;line-height:1.55">◎ Nothing here yet — scan a token and it will be remembered here with its score.</p>'; return;
   }
   el.innerHTML=list.map(x=>{
     const d=scoreDelta(x.prevScore,x.score);
     const delta=d==null?'':d===0?' <span class="mut">(unchanged)</span>'
-      :` <span class="${d>0?'delta-up':'delta-down'}">(${d>0?'▲ +':'▼ '}${d} vs prev)</span>`;
-    const when=new Date(x.ts).toLocaleString();
-    return `<div class="watch-item"><div><strong>${esc(x.name)} (${esc(x.symbol)})</strong>
-      <span class="badge ${x.score<35?'ok':x.score<65?'warn':'bad'}">${x.score}/100</span>${delta}
-      <div class="mono mut">${esc(x.mint)} · last scanned ${esc(when)}</div></div>
-      <div class="row"><button class="ghost small" data-watch-scan="${esc(x.mint)}">Rescan</button>
-      <button class="danger small" data-watch-remove="${esc(x.mint)}">Remove</button></div></div>`;
+      :` <span class="${d>0?'delta-up':'delta-down'}">(${d>0?'▲ +':'▼ '}${d})</span>`;
+    return `<div class="watch-item">
+      <div style="display:flex;gap:10px;align-items:center;min-width:0">${avatar(x.image,x.symbol)}
+        <div style="min-width:0"><strong>${esc(x.symbol)}</strong>
+        <span class="badge ${scoreBadge(x.score)}">${x.score}/100</span>${delta}
+        <div class="mut" style="font-size:12px">${esc(x.name)} · ${esc(new Date(x.ts).toLocaleDateString())}</div></div>
+      </div>
+      <div class="row" style="flex:none">
+        <button class="btn ghost small" data-watch-scan="${esc(x.mint)}">Rescan</button>
+        <button class="btn danger small" data-watch-remove="${esc(x.mint)}" aria-label="Remove ${esc(x.symbol)} from watchlist">✕</button>
+      </div></div>`;
   }).join('');
   el.querySelectorAll('[data-watch-scan]').forEach(b=>b.addEventListener('click',()=>{
-    scanCache.delete(b.dataset.watchScan); // rescan means fresh data, so delta is real
-    scan(b.dataset.watchScan); window.scrollTo({top:0,behavior:'smooth'});
+    scanCache.delete(b.dataset.watchScan);
+    scan(b.dataset.watchScan); window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
   }));
   el.querySelectorAll('[data-watch-remove]').forEach(b=>b.addEventListener('click',()=>{
     watchlistSave(watchlistLoad().filter(x=>x.mint!==b.dataset.watchRemove)); renderWatchlist(); toast('Removed from watchlist');
@@ -733,24 +1367,50 @@ function renderWatchlist(){
 }
 renderWatchlist();
 
+// --- Trending rail + ticker strip ---
 async function loadTrending(){
   try{
     const { json } = await api('/networks/solana/trending_pools?include=base_token&page=1');
     const tokens = {}; (json.included||[]).forEach(i=>tokens[i.id]=i.attributes);
-    if (!json.data?.length){ $('trending').innerHTML='<tr><td colspan="5" class="mut">No trending pools returned right now — try scanning a mint above.</td></tr>'; return; }
-    $('trending').innerHTML = json.data.slice(0,10).map(p=>{
+    const pools=(json.data||[]).slice(0,10).map(p=>{
       const a=p.attributes, bt=tokens[p.relationships?.base_token?.data?.id];
-      const mint = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(bt?.address||'') ? bt.address : '';
-      return `<tr class="pool" data-mint="${mint}" title="Scan ${esc(a.name)}"><td>${esc(a.name)}</td><td class="num">${fmt$(num(a.base_token_price_usd))}</td>
-        <td class="num">${fmt$(num(a.reserve_in_usd))}</td><td class="num">${fmt$(num(a.volume_usd?.h24))}</td>
-        <td class="num">${a.price_change_percentage?.h24==null?'—':num(a.price_change_percentage.h24).toFixed(1)+'%'}</td></tr>`;
-    }).join('');
-    document.querySelectorAll('tr.pool').forEach(tr=>tr.addEventListener('click',()=>{
-      if (tr.dataset.mint){ scan(tr.dataset.mint); window.scrollTo({top:0,behavior:'smooth'}); }
+      const mint = (bt?.address && MINT_RE.test(bt.address)) ? bt.address : '';
+      return { name:a.name||'—', symbol:bt?.symbol||a.name||'?', image:bt?.image_url||null, mint,
+        price:num(a.base_token_price_usd), liq:num(a.reserve_in_usd),
+        vol:num(a.volume_usd?.h24), chg:num(a.price_change_percentage?.h24) };
+    }).filter(p=>p.mint);
+    if (!pools.length){
+      $('trendingRail').innerHTML='<p class="mut" style="margin:0">No trending pools returned right now — try scanning a mint.</p>';
+      return;
+    }
+    $('trendingRail').innerHTML=pools.map((p,i)=>
+      `<button class="trend-item" type="button" data-trend-mint="${esc(p.mint)}" title="Scan ${esc(p.name)}">
+        <span class="rank">${i+1}</span>${avatar(p.image,p.symbol)}
+        <span style="min-width:0"><span class="nm">${esc(p.name)}</span>
+        <span class="sub" style="display:block">Liq ${fmt$(p.liq)} · Vol ${fmt$(p.vol)}</span></span>
+        <span class="right"><span class="pr">${fmt$(p.price)}</span>
+        <span class="${p.chg==null?'mut':p.chg>=0?'up':'down'}" style="display:block;font-size:12.5px">
+          ${p.chg==null?'—':(p.chg>=0?'▲ +':'▼ ')+p.chg.toFixed(1)+'%'}</span></span>
+      </button>`).join('');
+    const tickItems=pools.map(p=>
+      `<button class="tick" type="button" data-trend-mint="${esc(p.mint)}" title="Scan ${esc(p.name)}">
+        ${p.image&&p.image.startsWith('https://')?`<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+        <span class="sym">${esc(p.symbol)}</span><span class="pr">${fmt$(p.price)}</span>
+        <span class="${p.chg==null?'mut':p.chg>=0?'up':'down'}">${p.chg==null?'—':(p.chg>=0?'+':'')+p.chg.toFixed(1)+'%'}</span>
+      </button>`).join('');
+    $('tickerTrack').innerHTML=tickItems+tickItems; // duplicated for seamless loop
+    document.querySelectorAll('[data-trend-mint]').forEach(b=>b.addEventListener('click',()=>{
+      scan(b.dataset.trendMint); window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});
     }));
-  }catch(e){ $('trending').innerHTML = `<tr><td colspan="5" class="err">${esc(e.message)}</td></tr>`; }
+    const chip=$('trendChip');
+    chip.textContent='🔥 Trending #1 · '+pools[0].symbol;
+    chip.classList.remove('hidden');
+    chip.onclick=()=>scan(pools[0].mint);
+  }catch(e){
+    $('trendingRail').innerHTML=`<p class="err" style="margin:0">${esc(e.message)}</p>`;
+    $('tickerTrack').innerHTML='<span class="tick"><span class="mut">Trending unavailable right now</span></span>';
+  }
 }
-document.querySelectorAll('.example').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); scan(a.dataset.mint); }));
 loadTrending();
 const startMint = new URLSearchParams(location.search).get('mint');
 if (startMint) scan(startMint);
