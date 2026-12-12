@@ -4,7 +4,7 @@
 // (COINGECKO_API_KEY, COINGECKO_API_MODE=demo|pro) and is never sent to the
 // browser, logged, or included in any response.
 //
-// Only two Solana endpoints are allowlisted; everything else is rejected
+// Only three Solana endpoint shapes are allowlisted; everything else is rejected
 // with 400 before any upstream call is made. When no key is configured the
 // proxy returns 501 { error: "no_key" } so the frontend can fall back to
 // its browser-key / GeckoTerminal public data path.
@@ -12,6 +12,7 @@
 const BASE58_MINT = "[1-9A-HJ-NP-Za-km-z]{32,44}";
 const TOKEN_PATH = new RegExp(`^/networks/solana/tokens/${BASE58_MINT}$`);
 const TRENDING_PATH = /^\/networks\/solana\/trending_pools$/;
+const OHLCV_PATH = new RegExp(`^/networks/solana/pools/${BASE58_MINT}/ohlcv/(day|hour|minute)$`);
 
 // Validate the requested upstream path + query against the allowlist.
 // Returns a normalized "pathname?query" string, or null if not allowed.
@@ -53,6 +54,31 @@ function validatePath(raw) {
       } else if (name === "page") {
         if (!/^[1-9]\d{0,2}$/.test(value)) return null;
         out.set("page", value);
+      } else {
+        return null;
+      }
+    }
+    const qs = out.toString();
+    return url.pathname + (qs ? `?${qs}` : "");
+  }
+
+  if (OHLCV_PATH.test(url.pathname)) {
+    // Pool OHLCV for the price sparkline. Bounded params only:
+    // aggregate (1..30), limit (1..100), currency=usd, token=base|quote.
+    const out = new URLSearchParams();
+    for (const [name, value] of params) {
+      if (name === "aggregate") {
+        if (!/^([1-9]|[12]\d|30)$/.test(value)) return null;
+        out.set("aggregate", value);
+      } else if (name === "limit") {
+        if (!/^([1-9]\d?|100)$/.test(value)) return null;
+        out.set("limit", value);
+      } else if (name === "currency") {
+        if (value !== "usd") return null;
+        out.set("currency", value);
+      } else if (name === "token") {
+        if (value !== "base" && value !== "quote") return null;
+        out.set("token", value);
       } else {
         return null;
       }

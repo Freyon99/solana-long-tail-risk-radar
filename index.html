@@ -33,6 +33,24 @@
   th{color:var(--mut);font-weight:500} tr.pool{cursor:pointer} tr.pool:hover{background:#16202c}
   footer{color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
   a{color:var(--acc)} .hidden{display:none}
+  .hero{border-color:#2b4356;background:linear-gradient(180deg,#14202d,#121922)}
+  .hero h3{font-size:22px;line-height:1.25}
+  .dial{width:148px;height:148px;border-width:10px;background:#0d141c}
+  .dial .n{font-size:48px}
+  button.small{padding:7px 12px;font-size:13px;border-radius:8px}
+  .scrollx{overflow-x:auto} .scrollx table{min-width:640px}
+  .mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+  .spark{margin-top:16px;background:#0d141c;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .spark svg{width:100%;height:90px;display:block}
+  .spark .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin-top:8px}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mut)}
+  @media (max-width:640px){
+    .wrap{padding:20px 12px 48px} h1{font-size:25px}
+    input[type=text]{min-width:0;width:100%}
+    .score{flex-direction:column;align-items:flex-start}
+    .comp{grid-template-columns:130px 1fr 64px}
+    .stat .v{font-size:17px}
+  }
 </style>
 </head>
 <body>
@@ -67,6 +85,27 @@
     <p id="status" class="mut" style="margin:12px 0 0"></p>
   </div>
 
+  <div class="card" id="walletCard">
+    <h3 style="margin-top:0">Your wallet — portfolio risk <span class="pill">read-only · no signing, ever</span></h3>
+    <p class="mut" style="margin-top:0;font-size:14px;line-height:1.55">Connect Phantom or paste any Solana wallet address. We read your SOL balance and
+    SPL token holdings straight from Solana mainnet RPC, then risk-scan your top holdings with the same
+    transparent model. This app <strong>never</strong> asks you to sign a transaction or a message.</p>
+    <div class="row">
+      <button id="connectWallet">Connect Phantom</button>
+      <input type="text" id="walletAddr" placeholder="…or paste a Solana wallet address (read-only)" spellcheck="false">
+      <button class="ghost" id="analyzeWallet">Analyze wallet</button>
+    </div>
+    <p id="walletStatus" class="mut" style="margin:12px 0 0;font-size:13px"></p>
+    <div id="walletResult" class="hidden" style="margin-top:14px">
+      <div class="grid" id="walletStats"></div>
+      <div class="scrollx" style="margin-top:14px"><table>
+        <thead><tr><th>Holding (mint)</th><th>Amount</th><th>Risk</th><th>Verdict</th><th></th></tr></thead>
+        <tbody id="holdings"></tbody></table></div>
+      <p class="mut" style="font-size:12px">Top 5 non-zero SPL holdings by amount, auto-scanned sequentially.
+      Token-2022 holdings are not included. Amounts are token units, not USD value.</p>
+    </div>
+  </div>
+
   <div id="result" class="hidden">
     <div class="card">
       <h2 id="tokName" style="margin:0 0 4px"></h2>
@@ -74,14 +113,26 @@
       <div class="grid" id="stats"></div>
     </div>
 
-    <div class="card">
+    <div class="card hero">
       <div class="score">
         <div class="dial" id="dial"><div class="n" id="scoreN">–</div><div class="l">RISK / 100</div></div>
-        <div style="flex:1;min-width:300px">
+        <div style="flex:1;min-width:260px">
           <h3 style="margin:0 0 4px" id="verdict"></h3>
           <p class="mut" style="margin:0 0 14px" id="verdictWhy"></p>
           <div id="components"></div>
+          <div class="row" style="margin-top:14px">
+            <button class="ghost small" id="copyVerdict">Copy verdict</button>
+            <span class="mut" id="copyStatus" style="font-size:13px;align-self:center"></span>
+          </div>
         </div>
+      </div>
+      <div class="spark hidden" id="sparkBox">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <strong style="font-size:14px">Price history — top pool, daily closes (USD)</strong>
+          <span class="mut" id="sparkChange" style="font-size:13px"></span>
+        </div>
+        <svg id="sparkSvg" viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Price history sparkline"></svg>
+        <div class="meta" id="sparkMeta"></div>
       </div>
     </div>
 
@@ -100,6 +151,14 @@
       <div class="grid" style="margin-top:16px" id="sizing"></div>
       <p class="mut" style="font-size:13px" id="sizingNote"></p>
     </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Top pools breakdown</h3>
+      <p class="mut" style="font-size:13px;margin-top:-6px">Where this token actually trades on Solana — liquidity concentration across DEXes is part of the risk picture.</p>
+      <div class="scrollx"><table>
+        <thead><tr><th>Pool</th><th>DEX</th><th>Liquidity</th><th>Volume 24h</th><th>Pool age</th><th>Δ 24h</th></tr></thead>
+        <tbody id="topPools"><tr><td colspan="6" class="mut">—</td></tr></tbody></table></div>
+    </div>
   </div>
 
   <div class="card">
@@ -111,6 +170,7 @@
   <footer>
     Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>
     (onchain DEX data via CoinGecko API / GeckoTerminal). Solana network data only.
+    Wallet analysis is read-only via Solana mainnet RPC — this app never requests signatures.
     Risk scores are a transparent heuristic, not financial advice — always verify the mint address before trading.
   </footer>
 </div>
@@ -216,6 +276,7 @@ function renderSizing(){
   const liqCap = current.liq ? current.liq*0.01*(1-current.score/200) : Infinity;
   const maxPos = Math.min(riskSize, liqCap, cap);
   const binding = maxPos===liqCap && liqCap<riskSize ? 'liquidity cap' : 'your risk budget';
+  current.maxPos = maxPos; current.sizingInputs = { cap, riskPct, stopPct };
   $('sizing').innerHTML = [
     ['Risk budget', fmt$(riskBudget)], ['Size by risk budget', fmt$(riskSize)],
     ['Liquidity cap (≤1% of pool)', isFinite(liqCap)?fmt$(liqCap):'—'],
@@ -236,9 +297,12 @@ async function scan(mint){
   try{
     const { json, source } = await api(`/networks/solana/tokens/${mint}?include=top_pools`);
     const t = json.data.attributes;
-    const pool = (json.included||[]).find(i=>i.type==='pool')?.attributes || null;
+    const poolObjs = (json.included||[]).filter(i=>i.type==='pool');
+    const pool = poolObjs[0]?.attributes || null;
     const r = riskModel(t, pool);
     current = r;
+    current.mint = mint; current.name = t.name||'Unknown token'; current.symbol = t.symbol||'?';
+    current.price = num(t.price_usd);
     $('result').classList.remove('hidden');
     $('tokName').textContent = `${t.name||'Unknown token'} (${t.symbol||'?'})`;
     $('tokMeta').textContent = mint + (t.coingecko_coin_id ? ` · CoinGecko: ${t.coingecko_coin_id}` : ' · not listed on CoinGecko');
@@ -256,7 +320,10 @@ async function scan(mint){
       <span class="bar"><i style="width:${c.score.toFixed(0)}%;background:${c.score<35?'var(--ok)':c.score<65?'var(--warn)':'var(--bad)'}"></i></span>
       <span>${c.score.toFixed(0)}/100</span><span class="why">${esc(c.why)}</span></div>`).join('');
     $('flags').innerHTML = r.flags.map(f=>`<li>${esc(f)}</li>`).join('');
+    current.verdict = $('verdict').textContent;
+    renderTopPools(poolObjs);
     renderSizing();
+    loadSparkline(poolObjs[0], mint); // async, hides itself on failure
     $('status').textContent = `Source: ${source} · Solana network · ${new Date().toLocaleTimeString()}`;
   }catch(e){ $('status').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
@@ -269,6 +336,176 @@ $('saveKey').addEventListener('click',()=>{
   $('status').textContent = $('cgKey').value.trim() ? 'CoinGecko API key saved in this browser.' : 'Key cleared — using GeckoTerminal public fallback.';
   loadTrending();
 });
+
+// --- Top pools breakdown ---
+function poolAgeDays(a){ return a?.pool_created_at ? (Date.now()-Date.parse(a.pool_created_at))/864e5 : null; }
+function fmtAge(d){ return d==null?'—':(d<1?(d*24).toFixed(1)+'h':d<90?d.toFixed(1)+'d':(d/30.4).toFixed(1)+'mo'); }
+function renderTopPools(poolObjs){
+  if (!poolObjs.length){ $('topPools').innerHTML = '<tr><td colspan="6" class="mut">No pools returned for this token.</td></tr>'; return; }
+  const sorted = [...poolObjs].sort((x,y)=>(num(y.attributes.reserve_in_usd)||0)-(num(x.attributes.reserve_in_usd)||0));
+  $('topPools').innerHTML = sorted.map(p=>{
+    const a=p.attributes, dex=p.relationships?.dex?.data?.id || '—';
+    const chg=num(a.price_change_percentage?.h24);
+    return `<tr><td>${esc(a.name||'—')}<div class="mono mut">${esc(a.address||'')}</div></td>
+      <td>${esc(dex)}</td><td>${fmt$(num(a.reserve_in_usd))}</td>
+      <td>${fmt$(num(a.volume_usd?.h24))}</td><td>${fmtAge(poolAgeDays(a))}</td>
+      <td style="color:${chg==null?'inherit':chg>=0?'var(--ok)':'var(--bad)'}">${chg==null?'—':(chg>=0?'+':'')+chg.toFixed(1)+'%'}</td></tr>`;
+  }).join('');
+}
+
+// --- Price history sparkline (top pool OHLCV, daily closes in USD) ---
+async function loadSparkline(poolObj, mint){
+  const box=$('sparkBox'); box.classList.add('hidden');
+  const addr=poolObj?.attributes?.address;
+  if (!addr || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)) return;
+  const rel=poolObj.relationships||{};
+  const side = rel.base_token?.data?.id==='solana_'+mint ? 'base'
+             : rel.quote_token?.data?.id==='solana_'+mint ? 'quote' : null;
+  if (!side) return; // scanned token is neither side of its top pool — don't show a misleading chart
+  try{
+    const { json } = await api(`/networks/solana/pools/${addr}/ohlcv/day?aggregate=1&limit=30&currency=usd&token=${side}`);
+    const rows=(json.data?.attributes?.ohlcv_list||[])
+      .map(r=>({ts:r[0],close:num(r[4])})).filter(r=>r.close!=null&&r.close>0)
+      .sort((a,b)=>a.ts-b.ts);
+    if (rows.length<2) return;
+    const closes=rows.map(r=>r.close), min=Math.min(...closes), max=Math.max(...closes),
+          last=closes[closes.length-1], first=closes[0];
+    const W=600,H=90,pad=6, span=(max-min)||Math.abs(max)*0.01||1;
+    const pts=closes.map((c,i)=>`${(pad+i*(W-2*pad)/(closes.length-1)).toFixed(1)},${(H-pad-((c-min)/span)*(H-2*pad)).toFixed(1)}`).join(' ');
+    const up=last>=first, color=up?'var(--ok)':'var(--bad)';
+    $('sparkSvg').innerHTML =
+      `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="3.5" fill="${color}"/>`;
+    const chg=(last/first-1)*100;
+    $('sparkChange').textContent = `${rows.length}d ${chg>=0?'+':''}${chg.toFixed(1)}%`;
+    $('sparkChange').style.color = color;
+    const d0=new Date(rows[0].ts*1000).toLocaleDateString(), d1=new Date(rows[rows.length-1].ts*1000).toLocaleDateString();
+    $('sparkMeta').innerHTML =
+      `<span>${esc(d0)} → ${esc(d1)}</span><span>Low ${fmt$(min)}</span><span>High ${fmt$(max)}</span><span>Last ${fmt$(last)}</span>` +
+      `<span>Pool ${esc(poolObj.attributes.name||'')}</span>`;
+    box.classList.remove('hidden');
+  }catch(e){ /* OHLCV unavailable — sparkline stays hidden, rest of scan unaffected */ }
+}
+
+// --- Shareable verdict ---
+$('copyVerdict').addEventListener('click', async ()=>{
+  if (!current?.mint) return;
+  const url = location.origin + location.pathname + '?mint=' + current.mint;
+  const si = current.sizingInputs || {};
+  const lines = [
+    `Solana Long-Tail Risk Radar — ${current.name} (${current.symbol})`,
+    `Mint: ${current.mint}`,
+    `Risk score: ${current.score}/100 — ${current.verdict||''}`,
+    `Price ${fmt$(current.price)} · Liquidity ${fmt$(current.liq)} · Volume 24h ${fmt$(current.vol)} · FDV ${fmt$(current.fdv)}`,
+    `Red flags: ${current.flags.slice(0,3).join(' | ')}`,
+    `Max sane position: ${fmt$(current.maxPos)} (capital ${fmt$(si.cap)}, risk ${si.riskPct}%/trade, stop ${si.stopPct}%)`,
+    `Scan it yourself: ${url}`,
+    `Data: CoinGecko onchain (Solana). Not financial advice.`,
+  ];
+  try{ await navigator.clipboard.writeText(lines.join('\n')); $('copyStatus').textContent='Copied ✓'; }
+  catch(e){ $('copyStatus').textContent='Copy blocked by browser — select the URL in the address bar instead.'; }
+  setTimeout(()=>$('copyStatus').textContent='', 3000);
+});
+
+// --- Blockchain layer: read-only Solana wallet (connect or paste, NEVER sign) ---
+const SOL_RPC='https://api.mainnet-beta.solana.com';
+const SPL_TOKEN_PROGRAM='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+const riskCache=new Map(); // mint -> {score, verdict, name, symbol}
+async function rpc(method, params){
+  const r=await fetch(SOL_RPC,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+  if (r.status===429) throw new Error('Solana public RPC rate limit hit — wait a few seconds and retry.');
+  if (!r.ok) throw new Error('Solana RPC HTTP '+r.status);
+  const j=await r.json();
+  if (j.error) throw new Error('Solana RPC: '+(j.error.message||'error'));
+  return j.result;
+}
+function verdictFor(score){ return score<35?'Relatively sane':score<65?'Small only, hard stop':'Danger zone'; }
+async function riskForMint(mint){
+  if (riskCache.has(mint)) return riskCache.get(mint);
+  const { json }=await api(`/networks/solana/tokens/${mint}?include=top_pools`);
+  const t=json.data.attributes;
+  const pool=(json.included||[]).find(i=>i.type==='pool')?.attributes||null;
+  const r=riskModel(t,pool);
+  const out={score:r.score,verdict:verdictFor(r.score),name:t.name||'Unknown',symbol:t.symbol||'?'};
+  riskCache.set(mint,out); return out;
+}
+const sleep=ms=>new Promise(res=>setTimeout(res,ms));
+async function analyzeWallet(address){
+  address=(address||'').trim();
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)){
+    $('walletStatus').innerHTML='<span class="err">That does not look like a Solana wallet address (base58, 32–44 chars).</span>'; return;
+  }
+  $('walletAddr').value=address;
+  $('walletStatus').textContent='Reading Solana mainnet (read-only)…';
+  $('walletResult').classList.add('hidden');
+  try{
+    const [bal, tokenAccounts]=await Promise.all([
+      rpc('getBalance',[address]),
+      rpc('getTokenAccountsByOwner',[address,{programId:SPL_TOKEN_PROGRAM},{encoding:'jsonParsed'}]),
+    ]);
+    const sol=(bal?.value||0)/1e9;
+    const holdings=(tokenAccounts?.value||[])
+      .map(a=>a.account?.data?.parsed?.info)
+      .filter(i=>i && num(i.tokenAmount?.uiAmount)>0)
+      .map(i=>({mint:i.mint, amount:num(i.tokenAmount.uiAmount), amountStr:i.tokenAmount.uiAmountString}))
+      .sort((a,b)=>b.amount-a.amount);
+    $('walletStats').innerHTML=[
+      ['Wallet', address.slice(0,4)+'…'+address.slice(-4)],
+      ['SOL balance', sol.toFixed(4)+' SOL'],
+      ['SPL holdings (non-zero)', String(holdings.length)],
+    ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('');
+    const top=holdings.slice(0,5);
+    $('holdings').innerHTML = top.length ? top.map((h,i)=>
+      `<tr><td><span id="holdName${i}" class="mut">scanning…</span><div class="mono mut">${esc(h.mint)}</div></td>
+       <td>${esc(h.amountStr)}</td><td id="holdRisk${i}">…</td><td id="holdVerdict${i}" class="mut">…</td>
+       <td><button class="ghost small" data-scan-mint="${esc(h.mint)}">Scan</button></td></tr>`).join('')
+      : '<tr><td colspan="5" class="mut">No non-zero SPL token holdings found for this wallet.</td></tr>';
+    $('walletResult').classList.remove('hidden');
+    document.querySelectorAll('[data-scan-mint]').forEach(b=>b.addEventListener('click',()=>{
+      scan(b.dataset.scanMint); window.scrollTo({top:0,behavior:'smooth'});
+    }));
+    $('walletStatus').textContent=`Read-only via Solana mainnet RPC · ${new Date().toLocaleTimeString()} · no signing requested`;
+    // Auto-scan top holdings sequentially (rate-limit friendly), cached per mint.
+    for (let i=0;i<top.length;i++){
+      try{
+        const r=await riskForMint(top[i].mint);
+        const color=r.score<35?'var(--ok)':r.score<65?'var(--warn)':'var(--bad)';
+        $('holdName'+i).textContent=`${r.name} (${r.symbol})`;
+        $('holdName'+i).classList.remove('mut');
+        $('holdRisk'+i).innerHTML=`<strong style="color:${color}">${r.score}/100</strong>`;
+        $('holdVerdict'+i).textContent=r.verdict;
+      }catch(e){
+        $('holdName'+i).textContent='scan failed';
+        $('holdRisk'+i).textContent='—';
+        $('holdVerdict'+i).textContent='no onchain data';
+      }
+      if (i<top.length-1) await sleep(350);
+    }
+  }catch(e){ $('walletStatus').innerHTML=`<span class="err">${esc(e.message)}</span>`; }
+}
+$('analyzeWallet').addEventListener('click',()=>analyzeWallet($('walletAddr').value));
+$('walletAddr').addEventListener('keydown',e=>{ if(e.key==='Enter') analyzeWallet($('walletAddr').value); });
+$('connectWallet').addEventListener('click',async ()=>{
+  const provider=window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);
+  if (!provider){
+    $('walletStatus').innerHTML='No Phantom wallet detected in this browser. Install it from '+
+      '<a href="https://phantom.app" target="_blank" rel="noopener">phantom.app</a>, '+
+      'or just paste any Solana wallet address above — analysis is read-only either way.';
+    return;
+  }
+  try{
+    $('walletStatus').textContent='Waiting for Phantom approval (connect only — no signing)…';
+    const resp=await provider.connect(); // connect only; this app never requests signatures
+    const address=resp?.publicKey?.toString() || provider.publicKey?.toString();
+    if (!address) throw new Error('Wallet connected but no public key returned.');
+    $('connectWallet').textContent='Connected: '+address.slice(0,4)+'…'+address.slice(-4);
+    analyzeWallet(address);
+  }catch(e){
+    $('walletStatus').innerHTML=`<span class="err">Wallet connect cancelled or failed: ${esc(e.message||e)}</span> You can still paste an address above.`;
+  }
+});
+
 
 async function loadTrending(){
   try{
