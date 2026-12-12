@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Long-Tail Risk Radar</title>
+<style>
+  :root{--bg:#0b0f14;--card:#121922;--line:#22303f;--txt:#e8eef4;--mut:#8fa3b5;--acc:#14f195;--warn:#ffb020;--bad:#ff5470;--ok:#14f195}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:30px;margin:0 0 6px} h1 span{color:var(--acc)} .sub{color:var(--mut);margin:0 0 22px;max-width:720px;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap} input,select{background:#0d141c;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px 14px;font-size:15px}
+  input[type=text]{flex:1;min-width:280px;font-family:ui-monospace,monospace}
+  button{background:var(--acc);color:#04240f;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#0d141c;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .stat .v{font-size:20px;font-weight:700;margin-top:4px;word-break:break-all}
+  .score{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .dial{width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:8px solid var(--line);flex:none}
+  .dial .n{font-size:40px;font-weight:800;line-height:1} .dial .l{color:var(--mut);font-size:12px}
+  .bar{height:8px;background:#0d141c;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+  .bar i{display:block;height:100%;background:var(--acc)}
+  .comp{display:grid;grid-template-columns:190px 1fr 90px;gap:10px;align-items:center;font-size:14px}
+  .comp .why{color:var(--mut);font-size:12px;grid-column:1/-1;margin:-6px 0 8px}
+  ul.flags{margin:0;padding-left:20px;line-height:1.7} .mut{color:var(--mut)} .err{color:var(--bad)}
+  label{font-size:13px;color:var(--mut);display:block;margin-bottom:5px}
+  .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .calc input{width:100%}
+  table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--mut);font-weight:500} tr.pool{cursor:pointer} tr.pool:hover{background:#16202c}
+  footer{color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
+  a{color:var(--acc)} .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Solana Long-Tail <span>Risk Radar</span></h1>
+  <p class="sub">Most tools ask <em>“which token will pump?”</em> This one asks the question that keeps you alive:
+  <strong>“how much can I safely put into this token?”</strong> Paste any Solana mint address to get a transparent
+  risk score, auditable red flags, and a sane maximum position size — powered by CoinGecko onchain data.</p>
+
+  <div class="card">
+    <div class="row">
+      <input type="text" id="mint" placeholder="Paste Solana token mint address (e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)" spellcheck="false">
+      <button id="scan">Scan risk</button>
+      <button class="ghost" id="settingsBtn">CoinGecko API key</button>
+    </div>
+    <div id="settings" class="hidden" style="margin-top:14px">
+      <div class="row">
+        <input type="text" id="cgKey" placeholder="CoinGecko API key (stored only in your browser)">
+        <select id="cgMode"><option value="demo">Demo key</option><option value="pro">Pro / Analyst key</option></select>
+        <button class="ghost" id="saveKey">Save</button>
+      </div>
+      <p class="mut" style="font-size:13px">On the deployed site, requests go through a serverless proxy
+      (<code>/api/onchain</code>) that holds the CoinGecko key server-side — you don't need to paste anything.
+      This box is only for local use: a key saved here (browser localStorage only) is sent straight to
+      CoinGecko (<code>api.coingecko.com/api/v3/onchain</code> or <code>pro-api.coingecko.com</code>);
+      without one, the app falls back to GeckoTerminal's public API — CoinGecko's onchain DEX data source — so the demo always works.</p>
+    </div>
+    <p class="mut" style="margin:12px 0 0;font-size:13px">Try:
+      <a href="#" class="example" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC (stablecoin)</a> ·
+      <a href="#" class="example" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK (established memecoin)</a> ·
+      or click any trending pool below</p>
+    <p id="status" class="mut" style="margin:12px 0 0"></p>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="card">
+      <h2 id="tokName" style="margin:0 0 4px"></h2>
+      <p class="mut" id="tokMeta" style="margin:0 0 16px;font-family:ui-monospace,monospace;font-size:13px;word-break:break-all"></p>
+      <div class="grid" id="stats"></div>
+    </div>
+
+    <div class="card">
+      <div class="score">
+        <div class="dial" id="dial"><div class="n" id="scoreN">–</div><div class="l">RISK / 100</div></div>
+        <div style="flex:1;min-width:300px">
+          <h3 style="margin:0 0 4px" id="verdict"></h3>
+          <p class="mut" style="margin:0 0 14px" id="verdictWhy"></p>
+          <div id="components"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">🚩 Red flags (auditable)</h3>
+      <ul class="flags" id="flags"></ul>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Position sizing — how much is sane?</h3>
+      <div class="calc">
+        <div><label>Your capital (USD)</label><input type="number" id="capital" value="1000" min="0"></div>
+        <div><label>Risk per trade (% of capital)</label><input type="number" id="riskPct" value="2" min="0" step="0.1"></div>
+        <div><label>Stop-loss distance (%)</label><input type="number" id="stopPct" value="25" min="1" max="100"></div>
+      </div>
+      <div class="grid" style="margin-top:16px" id="sizing"></div>
+      <p class="mut" style="font-size:13px" id="sizingNote"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Trending Solana pools <span class="mut" style="font-weight:400;font-size:13px">(click a row to scan its base token)</span></h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Pool</th><th>Price</th><th>Liquidity</th><th>Volume 24h</th><th>Δ 24h</th></tr></thead>
+    <tbody id="trending"><tr><td colspan="5" class="mut">Loading…</td></tr></tbody></table></div>
+  </div>
+
+  <footer>
+    Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>
+    (onchain DEX data via CoinGecko API / GeckoTerminal). Solana network data only.
+    Risk scores are a transparent heuristic, not financial advice — always verify the mint address before trading.
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt$ = n => n==null||!isFinite(n) ? '—' :
+  '$' + (Math.abs(n)>=1e6 ? (n/1e6).toFixed(2)+'M' : Math.abs(n)>=1e3 ? (n/1e3).toFixed(1)+'K' :
+         Math.abs(n)>=1 ? n.toFixed(2) : n.toPrecision(3));
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+// Token/pool names are attacker-controlled on Solana — never inject them raw.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// --- Data layer ---
+// 1) Deployed site: same-origin serverless proxy (/api/onchain) holding the
+//    CoinGecko key server-side — the key never reaches the browser.
+// 2) Fallback (proxy returns 501 no_key, is unreachable, or this is a static
+//    host with no proxy): browser-stored key straight to CoinGecko, or
+//    GeckoTerminal's public API when no key is set.
+function cgConfig(){
+  const key = localStorage.getItem('cgKey') || '';
+  const mode = localStorage.getItem('cgMode') || 'demo';
+  if (!key) return { base:'https://api.geckoterminal.com/api/v2', headers:{'Accept':'application/json'}, source:'GeckoTerminal public API (CoinGecko onchain data)' };
+  return mode === 'pro'
+    ? { base:'https://pro-api.coingecko.com/api/v3/onchain', headers:{'Accept':'application/json','x-cg-pro-api-key':key}, source:'CoinGecko API (Pro/Analyst)' }
+    : { base:'https://api.coingecko.com/api/v3/onchain', headers:{'Accept':'application/json','x-cg-demo-api-key':key}, source:'CoinGecko API (Demo)' };
+}
+async function apiDirect(path){
+  const c = cgConfig();
+  const r = await fetch(c.base + path, { headers: c.headers });
+  if (!r.ok) throw new Error('API ' + r.status + ' — check the mint address' + (r.status===401||r.status===403 ? ' or your CoinGecko API key/mode' : ''));
+  return { json: await r.json(), source: c.source };
+}
+async function api(path){
+  try{
+    const r = await fetch('/api/onchain?path=' + encodeURIComponent(path), { headers:{'Accept':'application/json'} });
+    const isJson = (r.headers.get('content-type') || '').includes('json');
+    if (r.ok && isJson) return { json: await r.json(), source:'CoinGecko API (server proxy)' };
+    // 501 = proxy has no server key; non-JSON = static host without a proxy.
+    // Both fall through to the direct path below.
+    if (r.status !== 501 && isJson)
+      throw new Error('API ' + r.status + ' — check the mint address');
+  }catch(e){
+    if (e.message && e.message.startsWith('API ')) throw e;
+    // Network failure (e.g. opened as a local file) — fall through.
+  }
+  return apiDirect(path);
+}
+
+// --- Transparent risk model: each component 0 (safe) … 100 (dangerous) ---
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+function riskModel(t, pool){
+  const liq = num(t.total_reserve_in_usd), vol = num(t.volume_usd?.h24),
+        fdv = num(t.fdv_usd), mcap = num(t.market_cap_usd);
+  const ageDays = pool?.pool_created_at ? (Date.now() - Date.parse(pool.pool_created_at)) / 864e5 : null;
+  const chg24 = num(pool?.price_change_percentage?.h24), chg1 = num(pool?.price_change_percentage?.h1);
+  const tx = pool?.transactions?.h24;
+  const comps = [];
+  // Liquidity depth: $1M+ deep = 0 risk, under $10K = max risk (log scale)
+  comps.push({ name:'Liquidity depth', weight:.30,
+    score: liq==null ? 80 : 100*(1-clamp01((Math.log10(Math.max(liq,1))-4)/2)),
+    why: `Total reserve ${fmt$(liq)} across pools. Thin liquidity = you become the exit liquidity.` });
+  // Volume / liquidity: churn far above liquidity signals wash/manipulation or a blow-off
+  const vl = (liq && vol!=null) ? vol/liq : null;
+  comps.push({ name:'Volume / liquidity churn', weight:.20,
+    score: vl==null ? 60 : 100*clamp01((vl-0.5)/4.5),
+    why: vl==null ? 'Volume or liquidity unavailable.' : `24h volume is ${vl.toFixed(2)}× total liquidity.` });
+  // Pool age: brand-new pools are where rugs live
+  comps.push({ name:'Pool age', weight:.20,
+    score: ageDays==null ? 70 : 100*(1-clamp01(Math.log10(ageDays+1)/Math.log10(91))),
+    why: ageDays==null ? 'Top pool creation time unavailable.' : `Top pool is ${ageDays<1 ? (ageDays*24).toFixed(1)+' hours' : ageDays.toFixed(1)+' days'} old.` });
+  // Volatility: recent absolute moves
+  const volScore = Math.max(Math.abs(chg24||0)/60, Math.abs(chg1||0)/25);
+  comps.push({ name:'Volatility', weight:.15, score: 100*clamp01(volScore),
+    why: `Price moved ${chg1==null?'—':chg1.toFixed(1)+'%'} in 1h, ${chg24==null?'—':chg24.toFixed(1)+'%'} in 24h.` });
+  // Valuation stretch: FDV far above real liquidity = paper valuation
+  const stretch = (liq && fdv) ? fdv/liq : null;
+  comps.push({ name:'FDV vs liquidity stretch', weight:.15,
+    score: stretch==null ? 60 : 100*clamp01((Math.log10(Math.max(stretch,1))-1)/2.5),
+    why: stretch==null ? 'FDV or liquidity unavailable.' : `FDV ${fmt$(fdv)} is ${stretch.toFixed(0)}× the actual liquidity backing it.` });
+
+  const score = Math.round(comps.reduce((s,c)=>s+c.score*c.weight,0));
+  const flags = [];
+  if (liq!=null && liq<50000) flags.push(`Very thin liquidity (${fmt$(liq)}): a modest sell can crash the price.`);
+  if (ageDays!=null && ageDays<3) flags.push(`Top pool under 3 days old — peak rug-pull window.`);
+  if (vl!=null && vl>3) flags.push(`24h volume is ${vl.toFixed(1)}× liquidity — possible wash trading or blow-off top.`);
+  if (stretch!=null && stretch>500) flags.push(`FDV is ${stretch.toFixed(0)}× liquidity — valuation is mostly paper.`);
+  if (chg24!=null && chg24>100) flags.push(`Up ${chg24.toFixed(0)}% in 24h — chasing here means buying someone else's exit.`);
+  if (tx && tx.sells>0 && tx.buys/tx.sells<0.4) flags.push(`Sell-heavy flow: ${tx.buys} buys vs ${tx.sells} sells in 24h.`);
+  if (!mcap) flags.push('No CoinGecko market cap — token is not tracked/listed on CoinGecko yet.');
+  if (!flags.length) flags.push('No major red flags from onchain data. Still verify the mint and contract authorities.');
+  return { score, comps, flags, liq, vol, fdv, mcap, ageDays };
+}
+
+let current = null;
+function renderSizing(){
+  if (!current) return;
+  const cap = num($('capital').value)||0, riskPct = num($('riskPct').value)||0, stopPct = num($('stopPct').value)||25;
+  const riskBudget = cap*riskPct/100;
+  // Risk-based size, then hard liquidity cap: never exceed 1% of total liquidity (price-impact guard),
+  // tightened further as risk score rises.
+  const riskSize = stopPct>0 ? riskBudget/(stopPct/100) : 0;
+  const liqCap = current.liq ? current.liq*0.01*(1-current.score/200) : Infinity;
+  const maxPos = Math.min(riskSize, liqCap, cap);
+  const binding = maxPos===liqCap && liqCap<riskSize ? 'liquidity cap' : 'your risk budget';
+  $('sizing').innerHTML = [
+    ['Risk budget', fmt$(riskBudget)], ['Size by risk budget', fmt$(riskSize)],
+    ['Liquidity cap (≤1% of pool)', isFinite(liqCap)?fmt$(liqCap):'—'],
+    ['✅ Max sane position', fmt$(maxPos)],
+    ['Loss if stop hits', fmt$(maxPos*stopPct/100)],
+    ['Loss if it rugs to zero', fmt$(maxPos)],
+  ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('sizingNote').textContent = `Binding constraint: ${binding}. The liquidity cap shrinks as the risk score rises, so dangerous tokens automatically get smaller maximum positions.`;
+}
+['capital','riskPct','stopPct'].forEach(id=>$(id).addEventListener('input',renderSizing));
+
+async function scan(mint){
+  mint = (mint||'').trim();
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) { $('status').innerHTML='<span class="err">That does not look like a Solana mint address (base58, 32–44 chars).</span>'; return; }
+  $('mint').value = mint;
+  history.replaceState(null,'','?mint='+mint);
+  $('status').textContent = 'Scanning Solana onchain data…';
+  try{
+    const { json, source } = await api(`/networks/solana/tokens/${mint}?include=top_pools`);
+    const t = json.data.attributes;
+    const pool = (json.included||[]).find(i=>i.type==='pool')?.attributes || null;
+    const r = riskModel(t, pool);
+    current = r;
+    $('result').classList.remove('hidden');
+    $('tokName').textContent = `${t.name||'Unknown token'} (${t.symbol||'?'})`;
+    $('tokMeta').textContent = mint + (t.coingecko_coin_id ? ` · CoinGecko: ${t.coingecko_coin_id}` : ' · not listed on CoinGecko');
+    $('stats').innerHTML = [
+      ['Price', fmt$(num(t.price_usd))], ['Liquidity (reserve)', fmt$(r.liq)],
+      ['Volume 24h', fmt$(r.vol)], ['FDV', fmt$(r.fdv)], ['Market cap', fmt$(r.mcap)],
+      ['Top pool age', r.ageDays==null?'—':(r.ageDays<1?(r.ageDays*24).toFixed(1)+'h':r.ageDays.toFixed(1)+'d')],
+    ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    const color = r.score<35 ? 'var(--ok)' : r.score<65 ? 'var(--warn)' : 'var(--bad)';
+    $('dial').style.borderColor = color; $('scoreN').textContent = r.score; $('scoreN').style.color = color;
+    $('verdict').textContent = r.score<35 ? 'Relatively sane for a long-tail token' : r.score<65 ? 'Tradeable only small, with a hard stop' : 'Danger zone — size like it can go to zero';
+    $('verdictWhy').textContent = 'Score is a weighted, fully transparent heuristic over CoinGecko onchain data — every component below shows its inputs.';
+    $('components').innerHTML = r.comps.map(c=>`
+      <div class="comp"><span>${c.name} <span class="mut">(${Math.round(c.weight*100)}%)</span></span>
+      <span class="bar"><i style="width:${c.score.toFixed(0)}%;background:${c.score<35?'var(--ok)':c.score<65?'var(--warn)':'var(--bad)'}"></i></span>
+      <span>${c.score.toFixed(0)}/100</span><span class="why">${esc(c.why)}</span></div>`).join('');
+    $('flags').innerHTML = r.flags.map(f=>`<li>${esc(f)}</li>`).join('');
+    renderSizing();
+    $('status').textContent = `Source: ${source} · Solana network · ${new Date().toLocaleTimeString()}`;
+  }catch(e){ $('status').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+$('scan').addEventListener('click',()=>scan($('mint').value));
+$('mint').addEventListener('keydown',e=>{ if(e.key==='Enter') scan($('mint').value); });
+$('settingsBtn').addEventListener('click',()=>$('settings').classList.toggle('hidden'));
+$('cgKey').value = localStorage.getItem('cgKey')||''; $('cgMode').value = localStorage.getItem('cgMode')||'demo';
+$('saveKey').addEventListener('click',()=>{
+  localStorage.setItem('cgKey',$('cgKey').value.trim()); localStorage.setItem('cgMode',$('cgMode').value);
+  $('status').textContent = $('cgKey').value.trim() ? 'CoinGecko API key saved in this browser.' : 'Key cleared — using GeckoTerminal public fallback.';
+  loadTrending();
+});
+
+async function loadTrending(){
+  try{
+    const { json } = await api('/networks/solana/trending_pools?include=base_token&page=1');
+    const tokens = {}; (json.included||[]).forEach(i=>tokens[i.id]=i.attributes);
+    $('trending').innerHTML = json.data.slice(0,10).map(p=>{
+      const a=p.attributes, bt=tokens[p.relationships?.base_token?.data?.id];
+      const mint = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(bt?.address||'') ? bt.address : '';
+      return `<tr class="pool" data-mint="${mint}"><td>${esc(a.name)}</td><td>${fmt$(num(a.base_token_price_usd))}</td>
+        <td>${fmt$(num(a.reserve_in_usd))}</td><td>${fmt$(num(a.volume_usd?.h24))}</td>
+        <td>${a.price_change_percentage?.h24==null?'—':num(a.price_change_percentage.h24).toFixed(1)+'%'}</td></tr>`;
+    }).join('');
+    document.querySelectorAll('tr.pool').forEach(tr=>tr.addEventListener('click',()=>{
+      if (tr.dataset.mint){ scan(tr.dataset.mint); window.scrollTo({top:0,behavior:'smooth'}); }
+    }));
+  }catch(e){ $('trending').innerHTML = `<tr><td colspan="5" class="err">${esc(e.message)}</td></tr>`; }
+}
+document.querySelectorAll('.example').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); scan(a.dataset.mint); }));
+loadTrending();
+const startMint = new URLSearchParams(location.search).get('mint');
+if (startMint) scan(startMint);
+</script>
+</body>
+</html>
